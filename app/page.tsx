@@ -1,11 +1,5 @@
-import LyraOrb from "@/components/orb/LyraOrb";
-import OperatorHud from "@/components/hud/OperatorHud";
+import OperatorDesk from "@/components/desk/OperatorDesk";
 
 export default function Home() {
-  return (
-    <>
-      <LyraOrb state="STANDBY" />
-      <OperatorHud />
-    </>
-  );
+  return <OperatorDesk />;
 }

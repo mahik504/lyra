@@ -24,3 +24,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local Playwright / HUD stills (do not commit)
+/.dev-shots/
+/test-results/
+/playwright-report/
+/blob-report/
+
+# local LYRA ledger / sqlite
+/.lyra/
+*.sqlite
+*.sqlite-journal

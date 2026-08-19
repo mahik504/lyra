@@ -1,1162 +1,269 @@
-# LYRA 1.0
+# LYRA 1.1
 
-MASTER PRODUCT REQUIREMENTS, ARCHITECTURE & IMPLEMENTATION PROMPT
+MASTER PRODUCT REQUIREMENTS
 
 Product: LYRA  
-Version: 1.0  
+Version: 1.1 (voice-first reshape, 2026-08-19)  
 Owner: MAHI  
-Codename: LYRA / Orchestra Operator  
-Product class: Local-first personal AI operating system / multimodal AI operator  
+Product class: Local-first talking AI operator  
 Primary machine: Personal Windows workstation  
-Primary runtime: Localhost  
-Core knowledge substrate: Orchestra + Obsidian Brain  
-Primary interface: Custom holographic operator surface + conversational workspace  
-Development environment: Cursor + local AI/model ecosystem + Ralph-style iterative execution loops  
-Repository target: mahik504/lyra  
+Primary runtime: Localhost Next.js  
+Knowledge: Orchestra + Obsidian Brain (user-owned)  
+Primary interface: Crimson operator HUD + R3F orb + conversation + **voice**  
+Repository: `mahik504/lyra`  
 Source of truth: This document  
-Implementation rule: Architecture and product decisions in this document outrank convenience, shortcuts, or individual feature requests unless explicitly superseded by MAHI.
+Competitive notes (vault): `C:\projects\orchestra-brain\projects\lyra\competitive-notes.md`
 
-## 0. EXECUTIVE PRODUCT DEFINITION
+Implementation rule: This document outranks convenience. Do not ship fake READY, fake models, or fake voice. Kernel (session, talk, Brain, models, tool loop, disk denylist, local ledger) is on disk. HUD/orb stay a harness until a Fable 5 frontend-heaven Plan.
 
-LYRA is a personal AI operating layer that sits on top of the owner's existing digital brain and workflow.
+## 0. What LYRA is
 
-It is not a chatbot with a futuristic UI.  
-It is not merely a 3D orb.  
-It is not merely an Obsidian plugin.  
-It is not merely an autonomous agent.
+LYRA is a personal AI operator you can **talk to**.
 
-It is the combination of:
+It sits on the owner’s existing digital brain. It is not a chatbot skin, not a CSS orb, not an Obsidian plugin, and not a Marvel clone.
 
-PERSONAL CONTEXT + MULTIMODAL AI + ORCHESTRATION + TOOLS + KNOWLEDGE + EXECUTION + VERIFICATION
+The product loop:
 
-LYRA should become the owner's main interface for:
+**Hear or read → understand → contextualize from Brain → reason → plan → approve → act → verify → remember → speak or show**
 
-- thinking;
-- researching;
-- planning;
-- coding;
-- project management;
-- knowledge management;
-- task execution;
-- information retrieval;
-- external platform analysis;
-- controlled digital actions.
+A clone of `mahik504/lyra` points at **their** vault and **their** keys. Never MAHI’s life.
 
-The long-term experience should resemble the practical version of a cinematic personal AI operator:
+### 0.1 Honest now / next / refuse
 
-Speak, type, gesture, or ask LYRA to do something. LYRA understands the request in the context of the owner's life and projects, retrieves the right knowledge, chooses the right model and tools, reasons about the task, presents a plan when necessary, performs approved actions, verifies results, and records useful knowledge back into the owner's Brain.
+**Already on disk (localhost harness; HUD is not the Stitch lock):**
 
-The defining product loop is:
+- Independent Next.js app, original R3F orb (nucleus, shells, bands), Screen 1 crimson neural-grid HUD
+- Shader grid, operator chrome, SIM-labeled ticks, honest Brain READY/STANDBY
+- Session kernel (`LyraProvider`): one transcript for type and talk
+- DEMO conversation labeled DEMO · NOT ONLINE until `LYRA_LLM_*` is set
+- Push-to-talk, Web Speech STT/TTS, barge-in; `VOICE · READY` only after probe
+- Brain search + propose→preview writes; path sandbox tests
+- Provider-neutral gateway (Gemini OpenAI-compat documented in `.env.example`)
+- Tool registry + HITL + ledger; model tool loop (slash commands remain shortcuts)
+- C: disk list/read with a secret denylist (ssh, aws, .env, Windows, browser profiles, private keys); writes need confirm. Not a shell.
+- Public clone starter vault in `templates/brain`
 
-UNDERSTAND → CONTEXTUALIZE → REASON → PLAN → APPROVE → ACT → VERIFY → REMEMBER
+**Next (not claimed as shipped):**
 
-## 1. CORE PHILOSOPHY
+- Fable 5 / Stitch Screen 1 visual identity (harness is not heaven)
+- Live Gemini on the glass until a key exists in `.env.local`
+- Optional cloud TTS; wake word; digest; camera; Android
 
-LYRA must follow these principles:
+**Refuse (mistakes from the GitHub “Jarvis” set — do not build):**
 
-### 1.1 Cinematic outside, serious engineering underneath
+- Always-on silent microphone
+- Marvel / JARVIS / ULTRON product names or amber hologram clone
+- Keyword `if "open youtube"` Python toys as the intelligence layer
+- Fake “8 agents” that are prompt skins + keyword routing
+- Committing API keys, OAuth tokens, or vault paths
+- Unrestricted **shell** / OpenHands-style CodeAct as v1 (C: disk tools are not a terminal; secret paths stay denied)
+- 10k+ skill dumps, MBTI/zodiac “souls”, fleet collective memory
+- Overscoped README that lists FIFA widgets, astrology, and WhatsApp as if they exist
+- Ice/violet as the front-desk lock (retired)
 
-The UI may feel futuristic and alive.  
-The backend must be: structured; deterministic where possible; schema-driven; observable; permissioned; testable; recoverable; modular.
+## 1. Why LYRA is better — without fake claims
 
-### 1.2 Context before action
+Better than the reference repos on **taste, honesty, and the combination we are building**. Not better today at live voice or live tools — those are not shipped.
 
-LYRA should not treat every request as an isolated prompt. It must first determine whether relevant context exists in: current session; Orchestra; Obsidian; project state; previous decisions; connected tools; external sources.
+| They | LYRA |
+| --- | --- |
+| Python desktop clap-to-welcome or Wikipedia-if/else | Web operator HUD with a real 3D presence |
+| Overscoped Iron Man dashboard | One visual world (Screen 1 crimson). Ghost chrome until real |
+| CLI LangGraph with no talk and no taste | Talk + type on the same session, cinematic outside |
+| Stanford local-agent research stack | Product, not a PyTorch-for-agents framework |
+| Ultron collective memory server | One operator. Brain stays the user’s Obsidian vault |
+| Awesome-list of every agent pattern | Adopt only loops we will actually run |
 
-### 1.3 Local-first
+The honest lesson from those repos: GitHub is full of assistants that **talk without thinking** or **think without talking**. LYRA’s bar is both, with approval and a Brain that the user can open in Obsidian.
 
-Private information belongs on the local machine unless the user explicitly uses an external provider.
+## 2. Competitive synthesis (folded)
 
-### 1.4 User-owned knowledge
+Full write-up: vault `projects/lyra/competitive-notes.md`. Summary:
 
-The owner's Orchestra/Obsidian Brain remains the source of truth. LYRA should not silently create a second hidden memory universe.
+| Repo | What it is | Steal | Ignore |
+| --- | --- | --- | --- |
+| [hectorg2211/jarvis](https://github.com/hectorg2211/jarvis) | Double-clap → Spotify/Chrome + ElevenLabs welcome. One script. | Quality TTS, mic device probe, cooldown | Clap as the product; hardcoded personal URLs; no agent |
+| [open-jarvis/OpenJarvis](https://github.com/open-jarvis/OpenJarvis) | Stanford local-first agent stack. Ollama, skills, ReAct, scheduled digest **with TTS** | Local default + cloud when needed; skill manifests; ReAct; latency as a real constraint; spoken digest as a *later* workflow | Cloning the research platform; 13k skill sync; unrestricted CodeAct; “Jarvis” persona/honorific as identity |
+| [kishanrajput23/Jarvis-Desktop-Voice-Assistant](https://github.com/kishanrajput23/Jarvis-Desktop-Voice-Assistant) | Student `speech_recognition` + `pyttsx3` + Wikipedia | Voice as the surface people actually want | Keyword matching; no LLM; Marvel gif README; PyAudio hell as architecture |
+| [modelscope/ultron](https://github.com/modelscope/ultron) | FastAPI Memory/Skill/Harness hubs. No voice, no HUD | Session vs durable memory; provenance; PII redaction; skill validation | ULTRON name; MBTI/zodiac; 82k skill index; fleet shared brain; self-train SFT |
+| [devansh2506/JARVIS-A-Multi-Agentic-Personal-Assistant](https://github.com/devansh2506/JARVIS-A-Multi-Agentic-Personal-Assistant) | LangGraph supervisor + email/calendar/search. HITL before send. CLI | Tool-as-node; human-in-the-loop before send; one supervisor not eight personalities | “Multi-agent” marketing for three tools; no UI; no voice; Google OAuth as v1 |
+| [anuragnepal1999/JARVIS](https://github.com/anuragnepal1999/JARVIS) | Always-listening Linux HUD, edge-tts, Claude, “8 agents” | Talk-without-clicking as north star; barge-in (stop TTS); spoken replies | Marvel clone; always-on mic; hardcoded API key in `jarvis_voice.py`; keyword “agents”; FIFA/CR7 dashboard; “Daddy’s home” |
+| [Jenqyang/Awesome-AI-Agents](https://github.com/Jenqyang/Awesome-AI-Agents) | Landscape list | ReAct, HITL, inspectable memory, verification, provider-neutral tools | Cloning AutoGPT/OpenHands/browser-use; installing the list |
 
-### 1.5 Tool-driven execution
+### 2.1 Matrix (LYRA target vs them)
 
-LYRA may reason broadly but may execute narrowly. No free-form model output should directly become a system command.
+| Axis | Toys (hector / kishan) | Anurag HUD | Devansh LangGraph | OpenJarvis | Ultron | **LYRA** |
+| --- | --- | --- | --- | --- | --- | --- |
+| Voice | Clap or Google STT + pyttsx3 | Always-on Google STT + edge-tts; F9 barge-in | None | Digest TTS (Cartesia/OpenAI), not a talk loop | None | **Hard requirement.** Push-to-talk default. STT + TTS. Barge-in. Visible indicator. Chat fallback. Not always-listening. |
+| Agentic loop | None | Keyword route to prompt skins | Supervisor + tools | ReAct / CodeAct / scheduled | Memory/skill server, not an operator | One planner + tool registry + approval. No fake multi-agent theater. |
+| Memory | None / notepad | JSON facts on disk | LangGraph checkpointer | Local traces + memory docs | Collective HOT/WARM/COLD | Session vs Brain. Vault is inspectable. No silent second memory. |
+| Desktop vs web | Python script | Linux + HTML overlay | CLI | CLI + desktop GUI | Dashboard server | **Web HUD on localhost.** Not Electron v1. |
+| UI | None / print | Iron Man clone | None | Utilitarian | Admin hubs | Crimson operator + R3F orb. Stitch 2D, R3F 3D. |
+| Models | None | Claude Haiku hardcoded | Groq/Gemini in README vs Groq in code | Ollama local-first | DashScope/OpenAI-compatible | Provider-neutral env routes. Demo until a key exists. |
+| Security | .env for TTS | **API key in source**; always-on mic | OAuth files on disk | Connectors + doctor | PII redaction (good) | Fail-closed vault paths. No committed secrets. Mic opt-in. |
 
-### 1.6 Evidence over appearance
+## 3. Identity
 
-Animation is not proof. A beautiful orb state cannot mean “successful.” Only actual execution results and verification signals determine success.
+Name: **LYRA**. Never ULTRON, JARVIS, or Marvel branding in the UI.
 
-### 1.7 Honest failure
+Visual lock: Stitch Screen 1 crimson neural grid (`#050609`, `#FF0000`, `#210e0b`, `#ffdad4`). Ice/violet is retired as primary. Orb is original R3F + bloom, not a CSS planet and not an inherited amber hologram. shadcn is not on the operator surface. Life OS (email, WhatsApp Cloud API, devices) lives behind **Settings**, not on the front desk.
 
-If LYRA cannot access something, it says so. If an action is unverified, it says so. If an integration is unavailable, only that capability degrades.
+Public clone: `.env.local` for `ORCHESTRA_BRAIN_PATH` and credentials. Starter vault in `templates/brain`. Two vaults ⇒ two assistants.
 
-### 1.8 Progressive capability
+## 4. Voice — first-class product surface
 
-LYRA grows from: Assistant → Context-aware assistant → Personal operator → Tool orchestrator → Workflow operator → Personal AI OS
+**LYRA must be able to talk.** This is not a backlog nicety and not “M7 if we have time.”
 
-## 2. PRODUCT VISION
+A recruiter or owner demo that cannot hear LYRA speak is an incomplete operator demo, even if the HUD looks finished.
 
-LYRA should become the owner's digital operating companion.
+### 4.1 Required behavior (v1 talk)
 
-The system should understand that the owner has: projects; repositories; experiments; notes; decisions; research; tasks; ideas; plans; recurring workflows; preferences; external tools.
+1. **Push-to-talk** (hold key or hold control) starts capture. Explicit “voice session” button is allowed. Always-listening is **off** by default and is not a v1 goal.
+2. **STT** turns audio into the same transcript the chat box uses. One session. Modality change must not drop context.
+3. **TTS** speaks assistant replies when voice session is on. Chat-only remains available if mic or TTS is missing.
+4. **Barge-in:** user can stop speech immediately (key and/or control). Orb leaves `SPEAKING`.
+5. **Visible capture indicator** whenever the mic is open. No silent listen.
+6. **Orb states:** `LISTENING` while capturing, `SPEAKING` while TTS plays, driven by app state not by the scene inventing cognition.
+7. **Readiness:** `VOICE` is UNAVAILABLE until a probe succeeds. Chrome/Edge **Web Speech** is enough for READY (no cloud TTS key). Never paint READY when the browser has neither STT nor TTS.
+8. **Latency:** do not block the HUD. Stream partial transcript if the STT backend allows it. Prefer time-to-first-audio on TTS over waiting for the full reply.
+9. **Provider-neutral:** STT/TTS IDs live in `.env.local` (same pattern as LLM routes). Web Speech API may be a local fallback; cloud TTS (ElevenLabs-class quality) is allowed as config, not as a hardcoded vendor in architecture.
+10. **Degrade:** no mic → chat. no TTS → text. no model → DEMO text (and DEMO speech only if we generate from the same deterministic demo strings — still labeled DEMO).
 
-For example, a request such as:
+### 4.2 Voice non-goals (v1)
 
-“LYRA, check what's changed in AstroVerse, look at relevant research from the last few days, compare it with what I already know, tell me what matters, then update the project notes after I approve.”
+- Wake-word always-on (“Hey LYRA”) as the default
+- Clap detection as the product
+- Camera lip-read
+- Shipping a British butler persona named Jarvis
+- Recording conversations to a hidden store
 
-must eventually be a single coherent LYRA workflow.
+Wake word and a spoken morning briefing (OpenJarvis digest pattern) are **later**, after push-to-talk works.
 
-Not: chat → manually copy → browser → manually search → Obsidian
-
-but: LYRA → context → research → analysis → recommendation → approval → action → verification → Brain update
-
-## 3. PRODUCT IDENTITY
-
-### 3.1 Name
-
-LYRA
-
-The product must not use:
-
-- ULTRON as the visible assistant name;
-- JARVIS as the visible assistant name;
-- Marvel branding;
-- inherited project branding.
-
-“LYRA” is the product identity.
-
-## 4. ORIGINALITY REQUIREMENT
-
-The current visual reference may have inspired LYRA, but LYRA 1.0 must evolve into a distinct product implementation.
-
-The following must become original LYRA work:
-
-- product identity;
-- visual system;
-- orb geometry;
-- orb materials;
-- lighting;
-- particle behavior;
-- motion language;
-- HUD layout;
-- typography;
-- information architecture;
-- UI components;
-- interaction states;
-- assistant rail;
-- chat system;
-- status system;
-- tool surfaces;
-- approval experience;
-- architecture;
-- orchestration engine;
-- Brain layer;
-- model layer;
-- tool registry;
-- execution framework.
-
-Do not merely: recolor the existing orb; rename components; replace Jarvis with Lyra; keep the same scene composition; keep the same HUD structure; keep identical CSS/layout; keep copied interaction semantics merely to appear different.
-
-The result should feel like a new product built around the same general idea of a holographic AI interface, not a renamed copy.
-
-## 5. UPSTREAM / LICENSE INTEGRITY
-
-The public LYRA repository must be independent.
-
-Do not:
-
-- create a GitHub fork;
-- keep a fork relationship;
-- push to any upstream repository;
-- claim authorship of third-party code that remains unchanged.
-
-The project may be implemented as a fresh LYRA repository.
-
-However, if code distributed in LYRA remains derived from an MIT-licensed source, the legally required MIT license/copyright notice must remain where required.
-
-The product UI, README presentation, architecture and branding should be LYRA.
-
-Required third-party attribution should live in appropriate: LICENSE; NOTICE; attribution documentation; without contaminating the product experience with upstream branding.
-
-The intended public story is:
-
-LYRA is MAHI's personal AI operator and workflow system.
-
-Never claim that all historical code or every underlying library was originally authored by MAHI.
-
-## 5.1 PUBLIC CLONE, PRIVATE BRAIN
-
-LYRA is a public product. Anyone who clones `mahik504/lyra` should be able to run their **own** operator.
-
-- The git tree contains no owner's vault, API keys, or private paths.
-- First run uses `.env.local` for `ORCHESTRA_BRAIN_PATH` and model credentials.
-- A starter vault lives in `templates/brain` so a clone has a working Brain shape without inheriting the author's life.
-- Personalization (coding vs writing vs research) comes from that user's Brain (`Preferences.md`, projects, decisions), never from hard-coded owner identity.
-- Two people running the same binary must get two different assistants if they have two different vaults.
-
-## 6. SYSTEM ARCHITECTURE
-
-LYRA consists of the following major layers:
+### 4.3 Suggested env (not committed)
 
 ```
-                        ┌──────────────────────────┐
-                        │        LYRA UI           │
-                        │ Orb · Chat · Voice · HUD │
-                        │ Gesture · Approvals      │
-                        └────────────┬─────────────┘
-                                     │
-                        ┌────────────▼─────────────┐
-                        │     SESSION CONTROLLER   │
-                        └────────────┬─────────────┘
-                                     │
-              ┌──────────────────────┼──────────────────────┐
-              │                      │                      │
-      ┌───────▼────────┐    ┌────────▼────────┐    ┌────────▼────────┐
-      │ ORCHESTRA       │    │ BRAIN / CONTEXT │    │ MODEL ROUTER    │
-      │ Planner         │    │ Obsidian        │    │ Fast            │
-      │ Policy          │    │ Retrieval       │    │ Balanced        │
-      │ Executor        │    │ Memory          │    │ Reasoning       │
-      │ Event Ledger    │    │ Knowledge Write │    │ Long Context    │
-      └───────┬────────┘    └────────┬────────┘    │ Coding/Research │
-              │                      │             └────────┬────────┘
-              └──────────────┬───────┴─────────────────────┘
-                             │
-                    ┌────────▼─────────┐
-                    │ TOOL / SKILL /   │
-                    │ ADAPTER REGISTRY │
-                    └────────┬─────────┘
-                             │
-       Web · GitHub · Obsidian · MCP · Device · Browser · Platform · Files · Skills · Android
+LYRA_STT_PROVIDER=
+LYRA_STT_API_KEY=
+LYRA_TTS_PROVIDER=
+LYRA_TTS_API_KEY=
+LYRA_TTS_VOICE_ID=
+LYRA_VOICE_ENABLED=false
 ```
 
-The orb must never directly execute tools.
+Default `LYRA_VOICE_ENABLED=false` until the user opts in.
 
-## 7. UI ARCHITECTURE
+## 5. Surfaces
 
-LYRA has five primary interface surfaces.
+1. **Orb** — presence, state-driven  
+2. **Operator HUD** — system + Brain chrome  
+3. **Conversation** — type and talk, one transcript  
+4. **Tool/activity** — evidence, events, approvals (ghost until M5+)  
+5. **Brain/workflow** — notes, capture, project state  
+6. **Settings** (later) — keys, vault path, voice, life OS
 
-### 7.1 Orb
+The orb never executes tools.
 
-The visual presence.
-
-### 7.2 Operator HUD
-
-System state, task state and intelligence context.
-
-### 7.3 Conversation workspace
-
-Chat, transcript, reasoning summary, results.
-
-### 7.4 Tool/activity surface
-
-Execution details, events, evidence and approvals.
-
-### 7.5 Brain/workflow surface
-
-Context, notes, project state and knowledge actions.
-
-The interface should remain visually light. Do not turn LYRA into a conventional SaaS dashboard.
-
-## 8. LYRA ORB 1.0
-
-The orb must be completely redesigned to establish a distinct LYRA visual identity.
-
-### 8.1 Design goal
-
-The visual language should communicate: deep-space intelligence + advanced instrumentation + personal AI presence
-
-rather than: Marvel replica + amber hologram clone
-
-### 8.2 Proposed palette
-
-Primary base: `#050609` `#090B11` `#10131B`  
-Primary light: `#B9F6FF`  
-Secondary: `#7C5CFF`  
-Intelligence highlight: `#D8C7FF`  
-Success: `#75F6B2`  
-Warning: `#FFC857`  
-Error: `#FF5C7A`
-
-These are starting values, not sacred constants. The final palette should be tuned visually.
-
-### 8.3 Orb geometry
-
-Do not simply recolor the old geometry. LYRA should have a distinct visual structure.
-
-Potential concept:
-
-- central intelligence nucleus;
-- layered translucent shells;
-- asymmetric orbital bands;
-- procedural energy filaments;
-- sparse point cloud;
-- subtle volumetric depth;
-- dynamic signal rings;
-- context-dependent geometry.
-
-Do not overload the scene. The orb should remain recognizable at a glance.
-
-## 9. ORB STATE MACHINE
-
-The orb must be driven by typed application state.
-
-Minimum states:
-
-STANDBY LISTENING THINKING PLANNING WAITING_FOR_APPROVAL ACTING VERIFYING SPEAKING SUCCESS ERROR CANCELLED DEGRADED
-
-The orb must not independently invent application state. The application state is authoritative.
-
-## 10. MOTION SYSTEM
-
-Motion must communicate meaning.
-
-- STANDBY: Low-energy ambient movement.
-- LISTENING: Responsive energy around the core.
-- THINKING: Dynamic internal activity.
-- PLANNING: Structured orbit / scanning behavior.
-- WAITING_FOR_APPROVAL: Focused attention state.
-- ACTING: Directional progress.
-- VERIFYING: Inspection / scanning motion.
-- SUCCESS: Controlled confirmation.
-- ERROR: Distinct visual interruption.
-- CANCELLED: Graceful unwind.
-
-Animation must: be interruptible; support reduced motion; not block interaction; not pretend to represent actual internal model cognition.
-
-## 11. MULTIMODAL INPUT
-
-LYRA supports:
-
-**Voice** — push-to-talk; explicit voice session; speech recognition; TTS; interruption; text fallback.  
-**Chat** — free-form conversation; structured tasks; follow-up questions; research; project operations.  
-**Gesture** — Initial: orb rotation; zoom; navigation. Future: select; dismiss; approve; context gestures. Camera is opt-in.  
-**Keyboard** — All critical operations must remain keyboard accessible.
-
-## 12. MULTIMODAL CONTINUITY
-
-A single task must survive modality changes.
-
-Example: VOICE → CHAT → TOOL → VOICE → BRAIN UPDATE
-
-The user should never need to repeat context simply because the interface changed.
-
-## 13. SESSION CONTROLLER
-
-The session controller owns: session ID; active user request; transcript; task; task state; selected model route; active tools; approvals; events; errors; cancellation.
-
-Session context is temporary unless explicitly committed to the Brain.
-
-## 14. RUNTIME READINESS
-
-LYRA must expose actual runtime readiness for: Brain Model Voice Camera Web GitHub MCP Files Device Other tools
-
-Readiness must reveal: configured; available; unavailable; permission required; degraded.
-
-It must never expose: API keys; tokens; passwords; private paths; secret provider configuration.
-
-## 15. GRACEFUL DEGRADATION
-
-Each integration is independent.
-
-Examples:
-
-- Brain unavailable: LYRA can still chat and research, but cannot use private context.
-- Model unavailable: Local demo functionality remains available.
-- Voice unavailable: Chat remains available.
-- Camera unavailable: Chat/voice still work.
-- GitHub unavailable: Web/Brain capabilities remain intact.
-
-No single failed dependency should blank the product.
-
-## 16. BRAIN / ORCHESTRA SUBSYSTEM
-
-The Brain subsystem is one of LYRA's defining features. It is not merely “an Obsidian search box.”
-
-It includes: discovery; retrieval; context assembly; knowledge relationships; project state; writing; updating; decision capture; research capture; workflow state.
-
-## 17. BRAIN SOURCE OF TRUTH
-
-The private Orchestra/Obsidian environment remains the canonical knowledge source. LYRA must not silently fork the Brain. Any internal cache is secondary.
-
-## 18. VAULT CONFIGURATION
-
-Use environment configuration.
-
-Example: `ORCHESTRA_BRAIN_PATH=`
-
-Optional compatibility aliases may exist during migration. The real path must never be committed.
-
-## 19. BRAIN ACCESS
-
-LYRA must support: note discovery; Markdown parsing; metadata extraction; semantic retrieval where available; keyword retrieval fallback; relationship discovery; project retrieval; route retrieval; decision retrieval; task retrieval; recent-state retrieval.
-
-Do not blindly inject the entire vault into an LLM.
-
-## 20. SAFE FILESYSTEM BOUNDARY
-
-Every Brain path must:
-
-1. originate from a configured approved root;
-2. be normalized;
-3. reject traversal;
-4. reject symlink escape where practical;
-5. reject unsupported file types;
-6. remain within the approved root.
-
-The system must fail closed. A model-generated path must never be trusted.
-
-## 21. BRAIN WORKFLOW PRIMITIVES
-
-The Brain adapter must support first-class workflow primitives: search capture daily-plan tasks project-brief research-capture meeting-capture decision-capture project-state-update project-summary knowledge-linking
-
-These should be callable as structured tools.
-
-## 22. KNOWLEDGE WRITE MODEL
-
-Default: PROPOSE → PREVIEW → CONFIRM → WRITE → VERIFY
-
-Auto-write may exist as an explicit setting. Default: `LYRA_AUTO_WRITE=false`
-
-Auto-write must never bypass: high-risk policy; destructive policy; external actions; protected Brain files.
-
-## 23. MEMORY MODEL
-
-LYRA uses two distinct classes of memory.
-
-**Session memory** — Short-lived: active conversation; task; temporary context; tool results. Stored locally.
-
-**Durable Brain memory** — Explicit: decisions; project updates; research; ideas; tasks; structured knowledge. Written to Orchestra/Obsidian.
-
-These must never be conflated.
-
-## 24. QUICK WORKFLOWS
-
-The UI should expose useful workflow shortcuts. Initial examples: Capture Idea Plan Today Search My Brain Continue Project Review Priorities Research Topic Create Brief Review GitHub
-
-Eventually these shortcuts should become contextual and dynamic.
-
-## 25. CONTEXT ENGINE
-
-Before generating a useful answer or performing a task, LYRA should determine which context is relevant.
-
-Potential context sources: Current conversation Current task Project state Brain notes Recent decisions Recent events GitHub Web research Connected tools User preferences
-
-Context must be ranked. Do not overwhelm models with irrelevant material.
-
-## 26. CONTEXT PROVENANCE
-
-Every important retrieved fact should carry provenance internally. Examples: SOURCE: Obsidian SOURCE: GitHub SOURCE: Web SOURCE: Session SOURCE: Tool
-
-When appropriate, the UI should expose source information.
-
-## 27. NORMAL ASSISTANT MODE
-
-LYRA remains a general AI assistant. It must support: Q&A; reasoning; explanations; coding; writing; rewriting; mathematics; analysis; planning; brainstorming; summarization.
-
-Personal context augments this capability.
-
-## 28. MODEL GATEWAY
-
-LYRA must use a provider-neutral model gateway.
-
-Logical routes: fast balanced reasoning long-context coding research vision local fallback
-
-Provider model IDs remain configuration. Never hard-code a specific provider into application architecture.
-
-## 29. MODEL ROUTING ENGINE
-
-The router selects a logical route based on: task type; context size; latency requirements; reasoning complexity; tool requirements; vision requirements; user preference; provider availability; reliability; cost.
-
-Initial keyword routing may exist as fallback. The long-term architecture must be intent-aware and model-independent.
-
-## 30. MODEL FAILOVER
-
-If the preferred route fails: Preferred model → Compatible fallback → Local/basic fallback → Honest unavailable state
-
-Do not fabricate output from an unavailable model.
-
-## 31. TOOL REGISTRY
-
-Every capability must be registered.
-
-Minimum metadata: id label description availability enabledByDefault permissions risk inputSchema outputSchema timeout cancellation verification redactionPolicy
-
-## 32. SKILL SYSTEM
-
-LYRA must support a local skill architecture. Skills are reusable capability packages containing: skill identity description instructions inputs outputs tools permissions risk examples
-
-The skill system must be compatible with the owner's existing Orchestra skill library.
-
-## 33. INSTALLING SKILLS FROM THE BRAIN
-
-LYRA must be able to discover a designated local skills directory inside the owner's Brain/workspace.
-
-LYRA should: discover available skills; validate skill manifests; list active skills; load permitted skills; expose skill status; reload skills safely; reject malformed skills.
-
-## 34. SKILL SECURITY
-
-Skills loaded from disk are not automatically trusted. The system must validate: manifest; file location; declared permissions; tool requirements; unsafe operations.
-
-Skill execution must still pass through the same policy engine.
-
-## 35. RALPH LOOP INTEGRATION
-
-LYRA development should support Ralph-style iterative execution loops.
-
-Ralph is a development/execution methodology, not an excuse for uncontrolled autonomy.
-
-The LYRA engineering workflow should support: SPEC → TASK → IMPLEMENT → TEST → INSPECT → FIX → VERIFY → COMMIT → NEXT TASK
-
-The loop must be: bounded; observable; resumable; logged; approval-aware for consequential operations.
-
-## 36. RALPH TASK CONTRACT
-
-Each autonomous development loop should define: goal scope allowed files forbidden files tests acceptance criteria maximum iterations stop conditions
-
-Ralph must never receive unrestricted permission to: publish; delete repositories; modify unrelated projects; send messages; push externally without approval.
-
-## 37. RALPH FOR LYRA ITSELF
-
-LYRA should eventually be able to assist its owner in software development by: reading project context; inspecting the repository; creating a plan; modifying allowed files; running tests; reviewing diffs; summarizing changes; updating project documentation; updating Brain state.
-
-The implementation layer must remain explicitly bounded.
-
-## 38. WEB RESEARCH
-
-LYRA should have a proper research toolchain.
-
-Workflow: request → query generation → search → source ranking → source retrieval → evidence extraction → cross-source comparison → synthesis → citations → optional Brain capture
-
-LYRA must never claim to have used the web if it did not.
-
-## 39. GITHUB INTELLIGENCE
-
-GitHub should eventually support: repository inspection; codebase exploration; commit analysis; branch awareness; issue analysis; PR analysis; PR review; documentation generation; project planning; release preparation; issue creation; issue update; controlled Git operations.
-
-External mutations require policy checks.
-
-## 40. LINKEDIN INTELLIGENCE
-
-Potential capabilities: profile analysis; post analysis; content strategy; project positioning; portfolio narrative; competitive analysis; draft generation.
-
-Publishing requires explicit approval.
-
-## 41. INSTAGRAM INTELLIGENCE
-
-Potential capabilities: public content analysis; reels analysis; trend discovery; content research; inspiration extraction; place/travel discovery; content planning.
-
-Private account information should not be assumed accessible without authorized integration.
-
-## 42. FILESYSTEM / LOCAL WORKSPACE
-
-LYRA may operate on user-approved local workspace paths.
-
-Capabilities: inspect; read; summarize; propose changes; write; organize.
-
-Destructive actions remain protected.
-
-## 43. MCP
-
-MCP should be treated as a first-class extension mechanism.
-
-The architecture should support: MCP server → capabilities → tool registry → policy → execution → verification
-
-Do not hard-code MCP tools into the UI.
-
-## 44. TASK MODEL
-
-Every meaningful task should become structured.
-
-Required fields: id sessionId intent originalRequest context steps requiredTools riskLevel approvalState executionState expectedResult verificationMethod createdAt updatedAt
-
-Each step: stepId description tool inputs risk status result verification timestamp
-
-## 45. ORCHESTRA STATE MACHINE
-
-Minimum task state:
-
-RECEIVED UNDERSTANDING CONTEXTUALIZING PLANNING WAITING_FOR_APPROVAL EXECUTING VERIFYING COMPLETED PARTIAL_SUCCESS FAILED CANCELLED UNKNOWN
-
-UI, logs and orb consume this single state machine.
-
-## 46. ACTION RISK MODEL
-
-Initial standardized risk model: LOW MEDIUM HIGH UNSUPPORTED
-
-Each action additionally defines: reversible requiresApproval timeout verificationRequired externalEffect
-
-## 47. PERMISSION MODEL
-
-Capabilities may require: READ WRITE EXECUTE PUBLISH DELETE EXTERNAL DEVICE
-
-Permissions are evaluated before execution.
-
-## 48. APPROVAL MODEL
-
-Medium/high/consequential actions should produce an approval request.
-
-Possible options: Approve once Approve similar actions for session Revise Cancel
-
-High-risk actions must always require explicit approval.
-
-## 49. EXECUTOR
-
-The executor receives only validated tasks.
-
-It must: 1. validate capability; 2. validate inputs; 3. enforce permissions; 4. enforce risk policy; 5. enforce timeout; 6. execute adapter; 7. collect result; 8. run verification; 9. emit events.
-
-## 50. VERIFICATION ENGINE
-
-Verification must be independent from execution.
-
-If verification cannot occur: STATUS = UNKNOWN / UNVERIFIED — never fake success.
-
-## 51. EVENT LEDGER
-
-LYRA must maintain an append-only session event stream.
-
-Events should include: timestamp; session ID; task ID; tool; status; risk; error; verification state.
-
-Sensitive data must be redacted.
-
-## 52. RECOVERY SYSTEM
-
-Every failed task should expose: Retry Revise Stop Inspect
-
-The user should understand: what failed; what already happened; whether retry is safe.
-
-## 53. PARTIAL SUCCESS
-
-LYRA must support partial completion. Do not classify the entire task as simple success or failure.
-
-## 54. DEMO MODE
-
-Demo Mode must remain permanently available.
-
-It should provide: mock model; mock tools; mock device; deterministic outcomes; predictable failures; simulated evidence.
-
-This is useful for: development; testing; presentations; offline demos.
-
-## 55. ANDROID / DEVICE OPERATOR
-
-Device control is a future LYRA capability.
-
-Architecture should start with: Mock Device → Controlled Android Adapter → Expanded device ecosystem
-
-Initial narrow actions: launch app; navigation; text entry; screenshot; state inspection.
-
-No arbitrary uncontrolled device automation.
-
-## 56. EXTERNAL SIDE EFFECT POLICY
-
-LYRA must treat these as consequential: send; publish; delete; purchase; upload; account changes; credential changes; financial actions; security changes.
-
-These require approval.
-
-## 57. NO ALWAYS-ON SURVEILLANCE
-
-LYRA must not silently: listen; record; inspect camera; access private accounts; perform background actions.
-
-Capture indicators must be visible.
-
-## 58. PERSONAL WORKFLOW ENGINE
-
-LYRA must understand workflow concepts such as: priorities; projects; deadlines; blockers; next actions; decisions; unfinished work; stale notes; recurring processes.
-
-Example: “What should I work on today?” must derive from: current Brain state; active projects; task state; recent decisions; deadlines.
-
-## 59. PROJECT AWARENESS
-
-Projects are first-class entities.
-
-LYRA should understand projects present in the connected Brain (examples for the original owner may include AstroVerse, YUMIT, Odyss, LYRA, Evocentric, and future projects). A clone's Brain defines a different set.
-
-Each project may contain: purpose; status; repository; stack; milestones; blockers; decisions; research; next steps; related notes; recent changes.
-
-## 60. PROJECT WORKFLOW
-
-A project workflow should eventually support: Inspect → Understand → Research → Plan → Build → Test → Review → Document → Update Brain
-
-## 61. BRAIN-TO-TOOL CONTEXT
-
-LYRA should be able to use Brain context when interacting with tools. This is the difference between a generic AI and a personalized operator.
-
-## 62. RESEARCH-TO-BRAIN PIPELINE
-
-Research should become reusable knowledge.
-
-Pipeline: Research → Evidence → Synthesis → Sources → Draft note → Approval → Brain
-
-## 63. SESSION MEMORY VS BRAIN MEMORY
-
-Session memory: temporary; contextual; local; clearable.
-
-Brain memory: durable; editable; user-owned; inspectable.
-
-Never silently promote temporary conversations into permanent memory.
-
-## 64. CONTEXT WINDOW MANAGEMENT
-
-The system must avoid dumping entire Brain folders or repositories into prompts.
-
-Use: retrieval; summarization; chunking; prioritization; recency; task relevance.
-
-## 65. SKILL / WORKFLOW DISCOVERY
-
-At startup LYRA should be able to inspect approved local skill locations.
-
-The user should be able to see: Installed Skills Available Skills Disabled Skills Invalid Skills
-
-A skill can be enabled/disabled without modifying the core.
-
-## 66. SKILL UPDATE MODEL
-
-The system should support safe local skill updates.
-
-Workflow: Detect change → Validate manifest → Show change summary → Load → Test → Activate
-
-Do not blindly execute arbitrary changed skill files.
-
-## 67. CONFIGURATION
-
-Use `.env.local` for secrets/local paths.
-
-Example:
+## 6. Architecture
 
 ```
-ORCHESTRA_BRAIN_PATH=
-LYRA_LLM_BASE_URL=
-LYRA_LLM_API_KEY=
-LYRA_MODEL_FAST=
-LYRA_MODEL_BALANCED=
-LYRA_MODEL_REASONING=
-LYRA_MODEL_LONG_CONTEXT=
-LYRA_MODEL_CODING=
-LYRA_MODEL_RESEARCH=
-LYRA_LLM_TIMEOUT_MS=30000
-LYRA_AUTO_WRITE=false
-LYRA_AUTO_EXTERNAL_ACTIONS=false
+UI (Orb · Chat · Voice · HUD · Approvals)
+        │
+Session controller (id, transcript, task, cancel, modality)
+        │
+Orchestra / policy     Brain (Obsidian)     Model router
+        │
+Tool / skill registry  →  adapters (web, GitHub, files, MCP)
 ```
 
-Do not commit real values.
+Loop: UNDERSTAND → CONTEXTUALIZE → REASON → PLAN → APPROVE → ACT → VERIFY → REMEMBER
 
-## 68. SECRET POLICY
+### 6.1 Agentic loop (v1)
 
-Never store API keys, passwords, OAuth tokens, private cookies, or security codes inside: Brain notes; session logs; screenshots; source code; event payloads.
+- One **supervisor** (session + planner), not eight named personalities.
+- Tools are registered with schema, risk, timeout, verification, redaction.
+- Medium/high actions: propose → preview → confirm.
+- Sub-agents, if any, are **tools** (email send, calendar write) with HITL — Devansh pattern — not Cosplay departments.
+- No unrestricted CodeAct / shell in v1. Disk tools may read under C:\ except a secret denylist; writes wait for confirm.
 
-Use local environment/approved secret storage.
+### 6.2 Memory
 
-## 69. PRIVACY MODEL
+| Class | Where | Rule |
+| --- | --- | --- |
+| Session | Local, clearable | Transcript, tool results, voice utterances |
+| Durable Brain | Orchestra/Obsidian | Decisions, projects, capture — user can open the file |
+| Cache | Optional, secondary | Never a silent second brain |
 
-The UI should make it understandable: LOCAL EXTERNAL MODEL WEB GITHUB DEVICE BRAIN
+Do not dump the vault into the model. Ranked retrieval + provenance.
 
-The system should make external data movement visible where practical.
+### 6.3 Models
 
-## 70. CHAT UX
+Provider-neutral routes: fast / balanced / reasoning / long-context / coding / research / local fallback. IDs in env. Failover to demo or honest unavailable. Never fabricate tokens.
 
-The conversation surface should support: streaming; markdown; code; citations; source references; tool events; approval cards; Brain write previews; task progress.
+## 7. Orb and motion
 
-Responses should remain concise by default. Detailed execution information should be progressive disclosure.
+States: STANDBY LISTENING THINKING PLANNING WAITING_FOR_APPROVAL ACTING VERIFYING SPEAKING SUCCESS ERROR CANCELLED DEGRADED
 
-## 71. CHAT + TASK MODE
+Motion communicates those states. Interruptible. Reduced motion supported. Animation is not proof of intelligence.
 
-Not every message is a task.
+## 8. Brain / Orchestra
 
-LYRA should distinguish:
+Fail-closed path sandbox. Allowlisted files until search exists. Writes: PROPOSE → PREVIEW → CONFIRM. `LYRA_AUTO_WRITE=false` default. Skills from disk are untrusted until validated. Compatible with the owner’s Orchestra notes; not a vector cloud (Layer 2 n8n/Vapi remains out of orchestra-brain).
 
-- Conversation: “What is gradient descent?”
-- Task: “Review this repository and tell me what is wrong.”
-- Action: “Create a GitHub issue.”
+## 9. Policy and honesty
 
-The orchestration layer should determine which mode applies.
+- No fake integrations  
+- No always-on surveillance  
+- Secrets never in Brain notes, logs, or git  
+- Partial success is a first-class outcome  
+- Demo mode stays permanently available and **labeled**
 
-## 72. QUICK COMMANDS
+## 10. V1.0 scope (implementable)
 
-Potential future command surface: /brain /research /github /project /tasks /plan /remember /status
+**Must:** original orb + Screen 1 HUD; chat; **talk (STT/TTS/barge-in)**; keyboard; session; typed state; Brain connect + search + preview writes; provider-neutral model; tool registry; one real tool path (start with web or files); policy + approval; verify; event ledger; honest readiness; public clone story.
 
-These are optional convenience layers, not the only interface.
+**Must not block v1:** Android device control, camera gestures, LinkedIn/Instagram “intelligence”, Ralph-inside-the-product, WhatsApp, smart home, unrestricted browser agent.
 
-## 73. PERSONALIZATION ENGINE
+**Non-goals:** universal computer control; multi-user SaaS; cloud memory; robotics; financial automation; Marvel replica.
 
-LYRA may learn: preferred output style; common projects; preferred models; preferred workflows; recurring task patterns; project naming conventions; tool preferences.
+## 11. Acceptance (talking operator)
 
-Personalization must remain inspectable. The Brain is the inspectable store.
+v1 is not complete without:
 
-## 74. PROACTIVE INTELLIGENCE
+1. Distinct LYRA visual identity (not a recolored inherited HUD)  
+2. Chat works with no mic  
+3. **With mic permission and TTS configured, the user can speak a request and hear a reply** (demo strings if no LLM — still labeled DEMO)  
+4. Barge-in stops speech  
+5. Voice degrades to chat when unavailable  
+6. Brain connect without exposing the vault in git  
+7. High-risk actions need approval  
+8. No fake READY  
+9. A third party can clone, set their Brain and keys, and run their own operator  
 
-Later LYRA can proactively surface: unfinished work; stale notes; important repository changes; deadlines; research updates; blockers.
+North-star workflow (after tools exist): “Check AstroVerse, compare with my notes, recommend next, update Brain after I approve” — spoken or typed.
 
-But it should initially: suggest, don't silently act.
+## 12. Implementation order
 
-## 75. DEVELOPMENT ASSISTANT MODE
+Do not rewrite the app. Audit, then one story per Agent pass.
 
-LYRA should eventually become a development partner.
+1. Keep visual lock (Screen 1 + R3F). Fable heaven is a later Plan.  
+2. Finish session object if chat is still loosely wired.  
+3. **Voice talk loop on the existing DEMO session** (this is the next product capability, not a polish pass).  
+4. Brain search + preview writes.  
+5. Model gateway + failover.  
+6. Tool registry + policy + executor + ledger.  
+7. Web research with citations, then GitHub read, then MCP adapter.  
+8. Optional camera gestures.  
+9. Mock device.  
+10. Public README honesty pass.
 
-Capabilities: repository analysis; architecture reasoning; code review; planning; debugging; test generation; documentation; GitHub operations; Brain updates.
+Cursor: do not dump this whole PRD into an implement chat. One user story per pass.
 
-## 76. RALPH DEVELOPMENT WORKFLOW
+## 13. Public positioning
 
-Cursor/LYRA development should use bounded iterative loops.
+LYRA — a local-first talking AI operator: holographic HUD, user-owned Obsidian Brain, permissioned tools.
 
-Required loop: READ SPEC → SELECT TASK → IMPLEMENT → RUN TESTS → INSPECT DIFF → VERIFY → UPDATE PROJECT BRAIN → COMMIT
+README must say what works today. Do not market voice, tools, or live models as shipped until they are.
 
-Every iteration should have acceptance criteria. No infinite autonomous loops. Each loop must have a maximum iteration/attempt limit.
+## 14. Final loop
 
-## 77. GIT WORKFLOW
-
-The repository must be an independent mahik504/lyra.
-
-Do not push to upstream repositories.
-
-Git history should document LYRA development from the new repository baseline.
-
-Commit messages should describe real work.
-
-Avoid: fake history; misleading authorship; Co-authored-by claims that are not desired by the owner; mass autogenerated noise.
-
-## 78. REPOSITORY STRUCTURE
-
-Target conceptual structure:
-
-```
-lyra/
-├── app/
-│   ├── api/
-│   └── ...
-├── components/
-│   ├── orb/
-│   ├── hud/
-│   ├── chat/
-│   ├── approval/
-│   ├── tools/
-│   └── brain/
-├── lib/
-│   ├── orchestra/
-│   ├── brain/
-│   ├── lyra/
-│   ├── models/
-│   ├── tools/
-│   ├── skills/
-│   ├── security/
-│   ├── events/
-│   └── device/
-├── public/
-├── tests/
-├── docs/
-└── ...
-```
-
-The exact structure may change if a better architecture is discovered.
-
-## 79. CODE QUALITY
-
-Code must be: TypeScript-first; typed; modular; testable; minimal; readable; production-oriented.
-
-Avoid: unnecessary comments; fake abstractions; premature frameworks; giant components; hidden global state.
-
-Existing code comments should not be mass-removed merely to make the project appear cleaner.
-
-## 80. NO FAKE FEATURES
-
-Never ship: fake tool statuses; fake connected devices; fake model availability; fake research; fake success; fake intelligence activity; fake analytics.
-
-The UI reflects real state only.
-
-## 81. TESTING MATRIX
-
-Unit: state machine; parsers; tool registry; policy; Brain path security; skill validation; model routing; event serialization; verification.
-
-Integration: Obsidian; model gateway; web; GitHub; MCP; mock device.
-
-End-to-end: request → context → plan → approval → execute → verify → Brain update
-
-Failure paths: unavailable model; unavailable Brain; unavailable tool; timeout; malformed output; approval rejection; cancellation; partial success; verification failure; invalid skill.
-
-## 82. SECURITY TESTING
-
-Must prove: no vault escape; no traversal; no secret leakage; no hidden microphone/camera activation; no unauthorized external execution; no high-risk execution without approval; no arbitrary skill execution; no unsupported tool call.
-
-## 83. PERFORMANCE REQUIREMENTS
-
-LYRA must keep the interface responsive during: model calls; web research; Brain search; file operations; tool execution.
-
-Never block the UI on slow external work. The orb should maintain smooth interaction under normal workstation conditions.
-
-## 84. ACCESSIBILITY
-
-Core workflow must work without: camera; microphone; gestures; animation.
-
-Support: keyboard; screen-readable status text; focus states; reduced motion; clear approval controls.
-
-## 85. DEMO EXPERIENCE
-
-A recruiter or developer should be able to see a coherent demonstration:
-
-Open LYRA → Orb activates → LYRA recognizes Brain + Model → User speaks → LYRA understands project context → LYRA researches → LYRA presents plan → User approves → LYRA executes → LYRA verifies → LYRA proposes Brain update → User confirms → Brain updated
-
-This should feel like a real product, not a collection of disconnected demos.
-
-## 86. FIRST-RUN EXPERIENCE
-
-First launch should support: local readiness check; Brain configuration; model configuration; optional microphone; optional camera; demo mode.
-
-No hidden permissions. No silent external connections.
-
-## 87. OFFLINE / DEGRADED EXPERIENCE
-
-Without Brain: General AI + local functionality  
-Without model: UI + demo mode + available deterministic tools  
-Without internet: Brain + local tools + cached/current session  
-Without camera: Voice/chat  
-Without voice: Chat
-
-## 88. V1.0 SCOPE
-
-LYRA 1.0 should aim to include:
-
-**Core** — original orb; original UI; chat; voice; gestures; keyboard; session controller; typed state machine.
-
-**Brain** — Orchestra connection; Obsidian retrieval; search; project context; capture; tasks; daily planning; project briefs; research capture; decision capture; controlled writes.
-
-**Intelligence** — provider-neutral model gateway; logical model routing; context engine; structured task planning.
-
-**Tools** — web research; GitHub; files; MCP foundation; skill registry.
-
-**Execution** — policy; approval; executor; verification; event ledger; recovery.
-
-**Developer workflow** — Ralph-style bounded loops; skill loading; project-aware development assistance.
-
-## 89. V1.0 SHOULD BE DEMO-COMPLETE EVEN WITHOUT ANDROID
-
-Android/device control must not be a release blocker. The product must have Mock execution first.
-
-## 90. V1.0 NON-GOALS
-
-Do not attempt: universal computer control; unrestricted browser autonomy; uncontrolled background automation; multi-user SaaS; cloud memory; smart-home ecosystem; industrial control; robotics; financial automation; safety-critical automation; arbitrary destructive actions.
-
-## 91. ACCEPTANCE CRITERIA
-
-LYRA 1.0 is considered complete only when:
-
-1. The new LYRA visual identity is clearly distinct from the reference interface.
-2. The orb is visually original enough to represent LYRA rather than a recolored inherited interface.
-3. Chat works independently.
-4. Voice works when supported and degrades cleanly.
-5. Gesture interaction remains optional and useful.
-6. The Brain can be connected without exposing it publicly.
-7. Brain search is functional.
-8. Brain write operations use preview/confirmation by default.
-9. The system supports workflow primitives.
-10. The model gateway is provider-neutral.
-11. The tool registry is explicit.
-12. The task model is structured.
-13. The state machine drives UI and orb.
-14. Tool execution passes policy checks.
-15. High-risk actions require approval.
-16. Tool results are independently verified where possible.
-17. The event ledger records the task lifecycle.
-18. Failure and partial success are visible.
-19. Missing integrations degrade gracefully.
-20. Local skills can be discovered and validated.
-21. Ralph-style development loops can operate within bounded scopes.
-22. Web research can produce source-backed results.
-23. GitHub can be treated as a first-class tool boundary.
-24. The project can update the Brain safely.
-25. The public repository is an independent mahik504/lyra project.
-26. Required third-party licensing is handled correctly.
-27. No secrets or private Brain content are committed.
-28. No fake integrations are shown as connected.
-29. The complete end-to-end task loop works using deterministic/mock tools.
-30. A real-world workflow is genuinely useful to the owner.
-31. A third party can clone the repo, configure their own Brain and API keys, and run a personalized operator without inheriting the original owner's data.
-
-## 92. NORTH-STAR EXAMPLE
-
-A mature LYRA interaction should look like this:
-
-“LYRA, check what changed in AstroVerse since I last worked on it, look for important recent research related to the problems I'm facing, compare that with my existing notes and experiments, tell me what I should do next, and update the project context after I approve.”
-
-LYRA should then: Understand request → Identify project → Retrieve project context → Inspect recent local Brain state → Inspect GitHub → Research web → Cross-check sources → Reason → Build recommendation → Create execution plan → Show evidence → Ask approval → Perform approved Brain/tool actions → Verify → Record project knowledge → Summarize outcome
-
-This is the benchmark for the product.
-
-## 93. WHAT LYRA MUST NEVER BECOME
-
-LYRA must never become:
-
-- another generic ChatGPT wrapper;
-- another AI dashboard template;
-- another “agent” that only calls APIs;
-- a fake JARVIS clone;
-- a pretty orb with no useful functionality;
-- an unsafe autonomous system;
-- a second disconnected note-taking system;
-- a giant collection of half-working integrations;
-- a hard-coded clone of one person's life that cannot be used by anyone else.
-
-## 94. WHAT MAKES LYRA DIFFERENT
-
-LYRA is differentiated by the combination:
-
-Personal Brain + Context-aware AI + Multimodal interface + Model routing + Tool ecosystem + Workflow understanding + Execution + Verification + Human approval + Developer workflow
-
-Not any single component alone.
-
-## 95. FINAL DEVELOPMENT COMMANDMENT
-
-When deciding whether to add a feature, ask:
-
-Does this make LYRA better at:
-
-1. understanding the owner;
-2. understanding the owner's context;
-3. reasoning about real work;
-4. executing useful actions;
-5. improving the owner's workflow;
-6. preserving user control;
-7. maintaining trustworthy knowledge?
-
-If not, it probably does not belong in LYRA 1.0.
-
-## 96. CURSOR IMPLEMENTATION DIRECTIVE
-
-Cursor must treat this entire document as the master implementation contract.
-
-Do not begin by rewriting the entire application blindly.
-
-First:
-
-1. audit the current implementation;
-2. map existing functionality against this specification;
-3. identify what is reusable;
-4. identify what must be refactored;
-5. identify what must be replaced;
-6. identify missing architecture;
-7. produce a gap analysis;
-8. produce an implementation sequence;
-9. then implement incrementally.
-
-Do not destroy working functionality simply to create visual differences.
-
-Preserve useful infrastructure. Replace inherited visual identity where necessary. Refactor toward clean module boundaries.
-
-## 97. IMPLEMENTATION PRIORITY
-
-The implementation order should be:
-
-01. Repository / ownership cleanup  
-02. LYRA identity  
-03. Original visual system  
-04. New orb architecture  
-05. Typed global state  
-06. Session controller  
-07. Chat foundation  
-08. Brain boundary + security  
-09. Brain retrieval/context  
-10. Brain workflow primitives  
-11. Model gateway  
-12. Model router  
-13. Tool registry  
-14. Skill registry  
-15. Policy engine  
-16. Task planner  
-17. Executor  
-18. Verification  
-19. Event ledger  
-20. Recovery  
-21. Web research  
-22. GitHub  
-23. MCP  
-24. Voice  
-25. Gesture integration  
-26. Developer/Ralph workflow  
-27. Android mock  
-28. Android adapter  
-29. Proactive workflow intelligence  
-30. Final polish
-
-## 98. BUILD STRATEGY
-
-Every significant phase should follow:
-
-PLAN → IMPLEMENT → TYPECHECK → TEST → RUN → VISUAL INSPECTION → FUNCTIONAL INSPECTION → SECURITY CHECK → UPDATE BRAIN → COMMIT
-
-No giant uncontrolled rewrite.
-
-## 99. RALPH LOOP STRATEGY FOR IMPLEMENTATION
-
-For each feature:
-
-TASK → Acceptance criteria → Allowed scope → Implementation → Verification → Diff inspection → Regression test → Commit
-
-Stop when acceptance criteria are met. Do not continue modifying working code merely to “improve” it without evidence.
-
-## 100. PUBLIC RELEASE QUALITY
-
-Before publishing LYRA:
-
-- run tests;
-- run production build;
-- inspect UI;
-- inspect repository;
-- inspect Git history;
-- inspect .gitignore;
-- inspect environment handling;
-- inspect Brain path handling;
-- inspect license;
-- inspect README;
-- inspect screenshots/demo;
-- confirm no secrets;
-- confirm no vault files;
-- confirm no fake integrations;
-- confirm attribution obligations are fulfilled.
-
-## 101. PUBLIC REPOSITORY POSITIONING
-
-The repository should present LYRA as:
-
-LYRA — A personal local-first AI operator built around a multimodal holographic interface, Orchestra orchestration, and an Obsidian-powered personal knowledge system.
-
-The README should focus on:
-
-- what LYRA does;
-- how the architecture works;
-- how local privacy works;
-- how the Brain integration works;
-- what capabilities are real;
-- what is currently supported;
-- how to run it;
-- how the tool/skill system works.
-
-Do not market unsupported future capabilities as if they already exist.
-
-## 102. FINAL PRODUCT STATEMENT
-
-LYRA 1.0 is:
-
-A local-first multimodal personal AI operating layer that connects conversation, voice, gesture, reasoning, web research, software tools, project knowledge, and execution to the owner's Orchestra + Obsidian Brain.
-
-The interface is cinematic.  
-The intelligence is contextual.  
-The knowledge is user-owned.  
-The actions are permissioned.  
-The tools are modular.  
-The state is observable.  
-The outcomes are verified.  
-The workflow is continuous.  
-The product is personal.
-
-## 103. NORTH STAR
-
-The ultimate purpose of LYRA is not to imitate JARVIS.
-
-The purpose is to make the useful parts of that interaction model real:
-
-A persistent personal intelligence layer that understands the owner's context, communicates naturally, coordinates tools, helps execute meaningful work, and continuously improves the owner's workflow and knowledge system.
-
-## 104. FINAL LYRA LOOP
-
-UNDERSTAND  
-CONTEXTUALIZE  
-REASON  
-PLAN  
-APPROVE  
-ACT  
-VERIFY  
-REMEMBER  
-IMPROVE
-
-That is LYRA 1.0.
+UNDERSTAND · CONTEXTUALIZE · REASON · PLAN · APPROVE · ACT · VERIFY · REMEMBER · **SPEAK**

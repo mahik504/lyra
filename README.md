@@ -1,20 +1,26 @@
 # LYRA
 
-A local-first personal AI operator. Holographic orb, conversational workspace, Orchestra / Obsidian Brain, provider-neutral models, and permissioned tools on your machine.
+A local-first personal AI operator you can talk to. Holographic orb (current HUD is a harness), conversation, Orchestra / Obsidian Brain, Gemini-or-any OpenAI-compatible model, and permissioned tools on your machine.
 
-LYRA is not a chatbot skin. It is meant to become the main interface for thinking, research, planning, coding, knowledge, and verified actions — always with your notes as the source of truth.
+Identity lives in **your** notes. After clone, point LYRA at **your** Brain and **your** keys.
 
-**Public clone:** this repo is meant to run for *you*. It does not ship anyone else's vault, projects, or API keys. After clone you point LYRA at **your** Brain and **your** model credentials. A friend who writes content gets a content-shaped assistant because their vault says so. Someone who codes gets a coding-shaped assistant because *their* vault says so. Identity lives in notes, never in the application binary.
+Stitch Screen 1 crimson is still the visual lock. Do not treat the current glass as the final look. Next visual pass is a Fable 5 Plan.
 
-## What works today (M0)
+## What works today
 
-- Original LYRA orb (Three.js): nucleus, shells, asymmetric bands, point cloud, typed `STANDBY` state
-- Operator HUD: reads an allowlisted Brain (`START HERE.md`, `routes.md`) over a local API
-- Safe vault path resolution (fail closed, no traversal)
-- Demo surface without a model: orb + HUD still run if Brain or LLM is missing
-- Independent repository: `mahik504/lyra`
+Honest list.
 
-Chat, model routing, tools, approvals, voice, and GitHub actions are specified in [`docs/PRD.md`](docs/PRD.md) and sequenced in [`docs/roadmap.md`](docs/roadmap.md). They are not claimed as shipped.
+- Original LYRA orb (R3F) + Screen 1 crimson HUD harness
+- One session for type and talk (`LyraProvider`)
+- DEMO replies until a model key exists; live Gemini via OpenAI-compat URL
+- Push-to-talk (hold Space / HOLD TO TALK), Web Speech STT/TTS, Esc barge-in. `VOICE · READY` after browser probe — no TTS HTTP key required
+- Brain search with file provenance; preview writes (`inbox.md`, `capture/*.md`, `projects/*/progress.md`)
+- The model can call tools (search, fetch, GitHub read, web search, list/read C:). Slash commands remain shortcuts, not the intelligence
+- C: disk list/read with a secret denylist (ssh, `.env*`, `.aws`, Windows, browser profiles, private keys). Writes wait for confirm. Not a shell
+- GitHub write is preview-only. MCP HTTP adapter if `LYRA_MCP_HTTP_URL` is set
+- Local ledger in `.lyra/`
+
+**Not claimed:** always-on mic, live GitHub mutations, unrestricted shell, frontend heaven.
 
 ## Run
 
@@ -22,54 +28,39 @@ Chat, model routing, tools, approvals, voice, and GitHub actions are specified i
 git clone https://github.com/mahik504/lyra.git
 cd lyra
 npm install
-copy .env.example .env.local   # Windows
-# cp .env.example .env.local  # macOS / Linux
+copy .env.example .env.local
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Without a vault path the orb still runs. The HUD stays `BRAIN · STANDBY`.
+## Free Gemini (chat)
 
-## Configure your Brain
-
-1. Copy [`templates/brain`](templates/brain) to a folder **outside** this repo, or point at an existing Obsidian / Orchestra vault that has `START HERE.md` and `routes.md`.
-2. Set `ORCHESTRA_BRAIN_PATH` in `.env.local` to that folder.
-3. Edit `Preferences.md` and project notes so LYRA learns *your* work, not the starter example.
-
-The API never serves the rest of the vault. Do not put secrets in notes. Do not deploy this HUD against a private brain you do not intend to expose.
-
-## Configure models (later milestones)
-
-Keep provider IDs in `.env.local`:
+1. Create a key at [Google AI Studio](https://aistudio.google.com/apikey)
+2. In `.env.local` (never commit):
 
 ```
-LYRA_LLM_BASE_URL=
-LYRA_LLM_API_KEY=
-LYRA_MODEL_FAST=
-LYRA_MODEL_BALANCED=
-LYRA_MODEL_REASONING=
+LYRA_LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+LYRA_LLM_API_KEY=your_studio_key
+LYRA_MODEL_BALANCED=gemini-2.5-flash
 ```
 
-Architecture stays provider-neutral. Local-first: private notes stay on disk unless you explicitly use an external provider for a task.
+Use a Gemini model name, not `gpt-4o`. Docs: [OpenAI compatibility](https://ai.google.dev/gemini-api/docs/openai). Groq (`https://api.groq.com/openai/v1`) is the fallback if Studio quota dies.
+
+Voice READY is Chrome/Edge Web Speech. Optional Gemini TTS later via `LYRA_TTS_*`.
 
 ## Controls
 
-- Drag to orbit, scroll to zoom, `R` to reset, `+` / `−` to zoom
-- `O` shows or hides the Brain HUD
+- Drag orbit, scroll zoom, `R` reset, `O` rail, `/` focuses the field
+- Hold **Space** (when not typing) or **HOLD TO TALK**. **Esc** / **STOP** barge-in
+- Shortcuts: `/search` `/fetch` `/github` `/capture` `/gh-write` — or just ask; the live model picks tools
 
-Camera / voice stay opt-in in later milestones. Nothing listens in the background.
+## Tests
 
-## Layout
-
-- `components/orb/` — original orb surface
-- `components/hud/` — Brain / operator HUD
-- `lib/orb/` — Three.js scene
-- `lib/lyra/state.ts` — typed orb and task states
-- `lib/orchestra/` — vault whitelist + markdown parse
-- `app/api/operator/` — local JSON for the HUD
-- `docs/PRD.md` — source of truth
-- `templates/brain/` — starter vault for clones
+```bash
+npm test
+npx playwright test
+```
 
 ## License
 

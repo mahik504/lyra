@@ -1,35 +1,31 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createLyraOrb, type LyraOrbApi } from "@/lib/orb/createLyraOrb";
+import type { LyraOrbApi } from "@/lib/orb/api";
+import { ROTATE_STEP } from "@/lib/orb/config";
 import type { OrbState } from "@/lib/lyra/state";
+
+const LyraCanvas = dynamic(() => import("./LyraCanvas"), { ssr: false });
 
 interface LyraOrbProps {
   state?: OrbState;
 }
 
 export default function LyraOrb({ state = "STANDBY" }: LyraOrbProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<LyraOrbApi | null>(null);
-  const [label, setLabel] = useState(state);
+  const apiRef = useRef<LyraOrbApi | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-    const scene = createLyraOrb(container);
-    sceneRef.current = scene;
-    scene.setState(state);
-    return () => {
-      scene.dispose();
-      sceneRef.current = null;
-    };
-    // Scene mounts once; state is applied in the next effect.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setReducedMotion(media.matches);
+    apply();
+    media.addEventListener("change", apply);
+    return () => media.removeEventListener("change", apply);
   }, []);
 
   useEffect(() => {
-    sceneRef.current?.setState(state);
-    setLabel(state);
+    apiRef.current?.setState(state);
   }, [state]);
 
   const onKey = useCallback((event: KeyboardEvent) => {
@@ -40,15 +36,31 @@ export default function LyraOrb({ state = "STANDBY" }: LyraOrbProps) {
     switch (event.key) {
       case "+":
       case "=":
-        sceneRef.current?.zoomIn();
+        apiRef.current?.zoomIn();
         break;
       case "-":
       case "_":
-        sceneRef.current?.zoomOut();
+        apiRef.current?.zoomOut();
         break;
       case "r":
       case "R":
-        sceneRef.current?.resetView();
+        apiRef.current?.resetView();
+        break;
+      case "ArrowLeft":
+        event.preventDefault();
+        apiRef.current?.rotateBy(ROTATE_STEP, 0);
+        break;
+      case "ArrowRight":
+        event.preventDefault();
+        apiRef.current?.rotateBy(-ROTATE_STEP, 0);
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        apiRef.current?.rotateBy(0, ROTATE_STEP);
+        break;
+      case "ArrowDown":
+        event.preventDefault();
+        apiRef.current?.rotateBy(0, -ROTATE_STEP);
         break;
       default:
         break;
@@ -61,45 +73,8 @@ export default function LyraOrb({ state = "STANDBY" }: LyraOrbProps) {
   }, [onKey]);
 
   return (
-    <>
-      <div ref={containerRef} className="orb-root" />
-      <div className="overlay-vignette" />
-      <div className="overlay-grid" />
-
-      <div className="hud hud-title">
-        LYRA
-        <span className="hud-title-sub">operator</span>
-      </div>
-
-      <div className="hud hud-state" aria-live="polite">
-        {label}
-      </div>
-
-      <div className="hud hud-hint">
-        <div>
-          <span className="key">DRAG</span> orbit
-          <span className="key">SCROLL</span> zoom
-          <span className="key">O</span> brain
-        </div>
-        <div>
-          <span className="key">R</span> reset
-          <span className="key">+/−</span> zoom
-        </div>
-      </div>
-
-      <div className="hud hud-controls">
-        <div className="hud-row">
-          <button type="button" className="hud-btn" onClick={() => sceneRef.current?.zoomIn()} aria-label="Zoom in">
-            +
-          </button>
-          <button type="button" className="hud-btn" onClick={() => sceneRef.current?.zoomOut()} aria-label="Zoom out">
-            −
-          </button>
-          <button type="button" className="hud-btn" onClick={() => sceneRef.current?.resetView()}>
-            RESET
-          </button>
-        </div>
-      </div>
-    </>
+    <div className="orb-root">
+      <LyraCanvas state={state} reducedMotion={reducedMotion} apiRef={apiRef} />
+    </div>
   );
 }

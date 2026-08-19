@@ -1,6 +1,6 @@
-# LYRA 1.0 — Roadmap
+# LYRA 1.1 — Roadmap
 
-Ralph-style bounded milestones. One Agent pass should take **one task**, not a whole milestone.
+Ralph-style bounded milestones. One Agent pass takes **one task**, not a whole milestone.
 
 Contract for every task:
 
@@ -12,88 +12,105 @@ Contract for every task:
 - Stop when criteria are met
 
 Source of truth: [`PRD.md`](PRD.md). Status: [`gap-analysis.md`](gap-analysis.md).
+Vault spec: `C:\projects\orchestra-brain\projects\lyra\spec.md`.
 
-## M0 — Repository / ownership (this pass)
+Voice is a **first-class product surface** (PRD §4).
 
-**Status: done in this baseline.**
+**Frontend freeze (2026-08-19):** do not restyle `components/orb/`, `ShaderGrid`, or Stitch HTML. The Grok HUD is a harness. Heaven pass is a **new Fable 5 Plan** after this kernel is on `main`.
 
-- Independent `C:\projects\LYRA` + `mahik504/lyra`
-- Original identity + original orb (not a recolor of another scene)
-- PRD locked, gap analysis, this roadmap
-- Starter Brain for public clones
-- Owner Brain never committed
+### Quota routing (do not burn frontier models on glue)
+
+| Work | Model | Cursor mode |
+| --- | --- | --- |
+| Cinematic 3D, HUD craft, motion language | **Fable 5** (parked until frontend heaven Plan) | Agent |
+| New architecture (session, tools, executor, voice pipeline) | **Plan** first, then Grok / Opus | Plan → Agent |
+| Agentic loops, policy, security review | Opus | Agent after spec |
+| Everyday implementation, git, tests, docs, wiring | **Grok 4.6 Extra High** | Agent |
+| Polish / CI after direction exists | **Antigravity Gemini 3.7 Flash High** | packet |
+| It broke | same model that wrote it, or Debug | Debug |
+
+Kernel + agent loop may merge to `main` with the harness still on the glass. Visual keep is a later Fable 5 Plan.
+
+## M0 — Repository / ownership
+
+**Status: done.**
 
 ## M1 — Visual system + orb state
 
-| Task | Goal | Allowed | Acceptance |
-| --- | --- | --- | --- |
-| M1.1 | Drive orb from a single app state store | `lib/lyra/`, `components/orb/` | Changing `OrbState` changes color/motion; reduced-motion still works |
-| M1.2 | Tune palette / lighting after visual inspection | `app/globals.css`, `lib/orb/`, `lib/lyra/state.ts` | Distinct ice/violet identity; HUD and orb share tokens |
-| M1.3 | Runtime readiness strip (Brain / Model / Voice / …) honest | `components/hud/`, `lib/` | Missing integrations show unavailable, never fake READY |
+| Task | Status |
+| --- | --- |
+| M1.V Screen 1 crimson + R3F orb | Harness on `main` after kernel merge. Visual keep is Fable 5. **Do not restyle in kernel passes.** |
+| M1.1 Typed store drives orb | Round A (`LyraProvider`) |
+| M1.2 Token pass | Parked (frontend heaven) |
+| M1.3 Honest readiness | Round A–C: chips flip only after probes |
 
 ## M2 — Session + chat (demo replies)
 
-| Task | Goal | Allowed | Acceptance |
-| --- | --- | --- | --- |
-| M2.1 | Session controller (id, transcript, task, cancel) | `lib/lyra/` | One session object; clearable |
-| M2.2 | Chat workspace streaming UI | `components/chat/`, `app/` | Type a message, see it in the transcript; keyboard works |
-| M2.3 | Demo model: deterministic replies, no fake “online LLM” | `lib/models/` | Without API key, demo mode is explicit |
+| Task | Status |
+| --- | --- |
+| M2.1 Session controller | Round A (`LyraProvider`) |
+| M2.2 Chat workspace | Exists; must share session with voice |
+| M2.3 Demo model | Exists; failover after M5 |
 
-## M3 — Brain retrieval + primitives
+## M3 — Voice (talk)
 
-| Task | Goal | Allowed | Acceptance |
-| --- | --- | --- | --- |
-| M3.1 | Harden path security (types, traversal tests) | `lib/orchestra/`, `lib/security/`, `tests/` | Unit tests prove no vault escape |
-| M3.2 | Keyword search over approved markdown | `lib/brain/`, `app/api/` | Query returns snippets + provenance, not whole vault |
-| M3.3 | Capture / daily-plan / tasks as propose→preview (no auto-write) | `lib/brain/`, `components/` | Preview card; `LYRA_AUTO_WRITE=false` default |
+| Task | Status |
+| --- | --- |
+| M3.1 Push-to-talk + indicator | Round A |
+| M3.2 STT into transcript | Round A (Web Speech first) |
+| M3.3 TTS + barge-in | Round A |
+| M3.4 Voice probe | Round A |
 
-## M4 — Model gateway + router
+## M4 — Brain retrieval + primitives
 
-| Task | Goal | Allowed | Acceptance |
-| --- | --- | --- | --- |
-| M4.1 | Provider-neutral gateway from env routes | `lib/models/` | Route names only in code; IDs in `.env.local` |
-| M4.2 | Failover to demo / honest unavailable | `lib/models/` | No fabricated tokens when the provider is down |
-| M4.3 | Inject ranked Brain + Preferences into context | `lib/lyra/`, `lib/brain/` | Two vaults ⇒ two personalities; no owner name hard-coded |
+| Task | Status |
+| --- | --- |
+| M4.1 Path security + tests | Round B |
+| M4.2 Keyword search + provenance | Round B |
+| M4.3 Propose → preview writes | Round B |
 
-## M5 — Tools, policy, executor, ledger
+## M5 — Model gateway + router
 
-| Task | Goal | Allowed | Acceptance |
-| --- | --- | --- | --- |
-| M5.1 | Tool registry schema | `lib/tools/` | Register/list tools; unknown tool rejected |
-| M5.2 | Policy + approval UI | `lib/lyra/`, `components/approval/` | HIGH risk never auto-runs |
-| M5.3 | Executor + independent verification + event ledger | `lib/lyra/`, `lib/events/` | Success only after verify; events redacted |
+| Task | Status |
+| --- | --- |
+| M5.1 Provider-neutral gateway | Round B |
+| M5.2 Failover to demo | Round B |
+| M5.3 Brain + Preferences in context | Round B |
 
-## M6 — Web, GitHub, MCP foundation
+## M6 — Tools, policy, executor, ledger
 
-| Task | Goal | Allowed | Acceptance |
-| --- | --- | --- | --- |
-| M6.1 | Web research with real citations | `lib/tools/` | Never claim web if unused |
-| M6.2 | GitHub inspect (read) then mutation behind approval | `lib/tools/` | Mutations policy-checked |
-| M6.3 | MCP adapter → registry, not hard-coded HUD buttons | `lib/tools/` | New MCP tool appears via registry |
+| Task | Status |
+| --- | --- |
+| M6.1 Tool registry | Round C |
+| M6.2 Policy + approval UI | Round C |
+| M6.3 Executor + ledger | Round C (SQLite / JSONL fallback) |
 
-## M7 — Voice, gesture, Ralph-in-product
+## M7 — Web, GitHub, MCP foundation
 
-| Task | Goal | Allowed | Acceptance |
-| --- | --- | --- | --- |
-| M7.1 | Push-to-talk + text fallback | `components/`, `lib/` | Mic opt-in; visible capture indicator |
-| M7.2 | Optional camera gestures | `lib/` | Off by default; keyboard still complete |
-| M7.3 | Bounded Ralph loop for allowed files | `lib/lyra/` | Max iterations; no push without approval |
+| Task | Status |
+| --- | --- |
+| M7.1 Web with citations | Round C |
+| M7.2 GitHub read; mutations behind approval | Round C |
+| M7.3 MCP adapter → registry | Round C |
 
-## M8 — Device mock, polish
+## M8 — Gesture (optional), device mock, polish
 
-| Task | Goal | Allowed | Acceptance |
-| --- | --- | --- | --- |
-| M8.1 | Mock device adapter | `lib/device/` | Deterministic launch/screenshot; no real device required |
-| M8.2 | Proactive suggestions only | `lib/lyra/` | Suggest, never silent act |
-| M8.3 | Public release checklist (PRD §100) | docs + tests | Build, no secrets, honest README |
+| Task | Status |
+| --- | --- |
+| M8.1 Camera gestures | Out until named |
+| M8.2 Mock device adapter | Round C if time |
+| M8.3 Proactive suggestions | Out until named |
+| M8.4 Honest README | Round C |
+
+Wake word, spoken morning digest, Android adapter: **after** M8, only if MAHI asks.
 
 ## Next session
 
-Start **M1.1** unless MAHI names a different task. Do not implement M2–M8 in the same pass as a visual tweak.
+After kernel merge: **new Plan**, dropdown **Fable 5**, for frontend heaven (Stitch Screen 1 + orb motion). HUD stays the harness until that Plan.
 
 ## Stop conditions (every pass)
 
 - Acceptance criteria met
-- Forbidden files touched → revert
+- Forbidden visual files restyled → revert
 - Tests or typecheck fail → fix or stop
-- Urge to “just improve” working code without evidence → stop
+- Urge to “just improve” working HUD without evidence → stop

@@ -34,11 +34,11 @@ export type TaskState = (typeof TASK_STATES)[number];
 
 export const PALETTE = {
   void: 0x050609,
-  abyss: 0x090b11,
-  panel: 0x10131b,
-  ice: 0xb9f6ff,
-  violet: 0x7c5cff,
-  intelligence: 0xd8c7ff,
+  abyss: 0x210e0b,
+  panel: 0x1a0505,
+  blood: 0xff0000,
+  coral: 0xffb4a8,
+  type: 0xffdad4,
   success: 0x75f6b2,
   warning: 0xffc857,
   error: 0xff5c7a,
@@ -54,8 +54,15 @@ export function orbColorForState(state: OrbState): number {
       return PALETTE.warning;
     case "DEGRADED":
     case "CANCELLED":
-      return PALETTE.intelligence;
+      return PALETTE.coral;
+    case "LISTENING":
+    case "SPEAKING":
+      return 0xff3333;
+    case "THINKING":
+    case "PLANNING":
+    case "ACTING":
+      return PALETTE.blood;
     default:
-      return PALETTE.ice;
+      return PALETTE.blood;
   }
 }
