@@ -24,26 +24,39 @@ float hash(vec2 p) {
 
 void main() {
   vec2 uv = v_texCoord;
-  vec2 m = u_mouse / u_resolution;
+  float aspect = u_resolution.x / max(u_resolution.y, 1.0);
+  vec2 mouse = u_mouse / max(u_resolution, vec2(1.0));
 
-  vec3 baseColor = vec3(0.05, 0.02, 0.02);
-  vec3 gridColor = vec3(0.5, 0.06, 0.06);
+  vec3 baseColor = vec3(0.028, 0.01, 0.01);
+  vec3 gridColor = vec3(0.42, 0.05, 0.05);
 
-  vec2 grid = fract(uv * 40.0 + vec2(u_time * 0.05, 0.0));
-  float line = step(0.98, grid.x) + step(0.98, grid.y);
+  vec2 drift = vec2(u_time * 0.028, 0.0);
 
+  vec2 fine = fract(uv * vec2(72.0 * aspect, 72.0) + drift * 2.0);
+  float fineLine = step(0.982, fine.x) + step(0.982, fine.y);
+
+  vec2 major = fract(uv * vec2(12.0 * aspect, 12.0) + drift * 0.35);
+  float majorLine = step(0.99, major.x) + step(0.99, major.y);
+
+  vec2 m = vec2(mouse.x, 1.0 - mouse.y);
   float dist = distance(uv, m);
-  float glow = exp(-dist * 8.0) * 1.5;
+  float glow = exp(-dist * 7.2) * 1.35;
 
-  float spike = step(0.995, hash(vec2(floor(uv.x * 100.0), u_time * 0.1)));
+  float spike = step(0.996, hash(vec2(floor(uv.x * 90.0), u_time * 0.18)));
 
   vec3 finalColor = baseColor;
-  finalColor += gridColor * line * 0.2;
-  finalColor += gridColor * glow * 0.4;
-  finalColor += vec3(1.0, 0.1, 0.1) * spike * (1.0 - dist) * 0.5;
+  finalColor += gridColor * fineLine * 0.09;
+  finalColor += gridColor * majorLine * 0.22;
+  finalColor += gridColor * glow * 0.55;
+  finalColor += vec3(1.0, 0.12, 0.08) * spike * (1.0 - dist) * 0.35;
 
-  float vig = 1.0 - distance(uv, vec2(0.5)) * 1.2;
-  finalColor *= clamp(vig, 0.0, 1.0);
+  vec2 centered = (uv - vec2(0.5)) * vec2(aspect, 1.0);
+  float radial = length(centered);
+  float vig = smoothstep(0.08, 0.78, radial);
+  finalColor *= 0.28 + vig * 0.72;
+
+  float edgeFade = 1.0 - distance(uv, vec2(0.5)) * 0.75;
+  finalColor *= clamp(edgeFade, 0.0, 1.0);
 
   gl_FragColor = vec4(finalColor, 1.0);
 }
@@ -91,10 +104,10 @@ export default function ShaderGrid() {
     const resolutionLoc = gl.getUniformLocation(program, "u_resolution");
     const mouseLoc = gl.getUniformLocation(program, "u_mouse");
 
-    const mouse = { x: 0.5, y: 0.5 };
+    const mouse = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 };
     const onMove = (event: MouseEvent) => {
       mouse.x = event.clientX;
-      mouse.y = window.innerHeight - event.clientY;
+      mouse.y = event.clientY;
     };
     window.addEventListener("mousemove", onMove);
 
@@ -122,7 +135,8 @@ export default function ShaderGrid() {
 
       gl.uniform1f(timeLoc, frozen ? 0 : now * 0.001);
       gl.uniform2f(resolutionLoc, canvas.clientWidth, canvas.clientHeight);
-      gl.uniform2f(mouseLoc, mouse.x, mouse.y);
+      gl.uniform2f(mouseLoc, mouse.x, canvas.clientHeight - mouse.y);
+
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
       frame = requestAnimationFrame(render);

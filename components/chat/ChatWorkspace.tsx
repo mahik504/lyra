@@ -1,14 +1,17 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState, type RefObject } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { useLyra } from "@/components/lyra/LyraProvider";
 
 interface ChatWorkspaceProps {
+  open: boolean;
+  onToggle: () => void;
   inputRef: RefObject<HTMLInputElement | null>;
 }
 
-export default function ChatWorkspace({ inputRef }: ChatWorkspaceProps) {
-  const { session, sendText, clear, setOrb, beginTalk, endTalk, toggleVoiceSession, cancel, voiceReady } = useLyra();
+export default function ChatWorkspace({ open, onToggle, inputRef }: ChatWorkspaceProps) {
+  const { session, sendText, clear, beginTalk, endTalk, toggleVoiceSession, cancel, voiceReady, interimTranscript } =
+    useLyra();
   const [draft, setDraft] = useState("");
   const logRef = useRef<HTMLUListElement>(null);
 
@@ -25,11 +28,12 @@ export default function ChatWorkspace({ inputRef }: ChatWorkspaceProps) {
         return;
       }
       event.preventDefault();
-      inputRef.current?.focus();
+      if (!open) onToggle();
+      window.setTimeout(() => inputRef.current?.focus(), 0);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [inputRef]);
+  }, [inputRef, onToggle, open]);
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -40,16 +44,38 @@ export default function ChatWorkspace({ inputRef }: ChatWorkspaceProps) {
   };
 
   const onlineFlag = session.messages.some((message) => message.role === "lyra" && message.demo === false);
+  const activity =
+    session.orb === "VERIFYING"
+      ? "VERIFYING"
+      : session.orb === "SUCCESS"
+        ? "SUCCESS"
+        : session.orb === "THINKING" || session.orb === "PLANNING" || session.orb === "ACTING"
+          ? session.activity === "STANDBY"
+            ? "WORKING"
+            : session.activity
+          : session.activity;
+
+  if (!open) {
+    return (
+      <button type="button" className="desk-chat-tab" onClick={onToggle}>
+        H · CHAT
+      </button>
+    );
+  }
 
   return (
     <section className="desk-demo" aria-label="Conversation">
       <div className="desk-demo-head">
-        <span>CONVERSATION</span>
-        <span className="desk-demo-flag">{onlineFlag ? "LIVE MODEL" : "DEMO · NOT ONLINE"}</span>
+        <span>CONVERSATION · {activity}</span>
+        <span className="desk-demo-flag">{onlineFlag ? `LIVE · ${session.modelId ?? "MODEL"}` : "DEMO · NOT ONLINE"}</span>
+        <button type="button" className="desk-quiet" onClick={onToggle}>
+          HIDE
+        </button>
       </div>
       {session.voiceCapturing ? (
         <div className="desk-mic-live" role="status">
           MIC OPEN
+          {interimTranscript ? <p className="desk-mic-interim">{interimTranscript}</p> : null}
         </div>
       ) : null}
       <ul className="desk-demo-log" ref={logRef}>
@@ -64,10 +90,16 @@ export default function ChatWorkspace({ inputRef }: ChatWorkspaceProps) {
                 {message.demo ? " · DEMO" : ""}
               </span>
               {message.text}
+              {message.role === "lyra" && message.modelId ? (
+                <em className="desk-sources">MODEL · {message.modelId}</em>
+              ) : null}
               {message.sources && message.sources.length > 0 ? (
                 <em className="desk-sources">
-                  {message.sources.map((source) => source.path ?? source.url ?? source.label).join(" · ")}
+                  SOURCES · {message.sources.map((source) => source.path ?? source.url ?? source.label).join(" · ")}
                 </em>
+              ) : null}
+              {message.toolsUsed && message.toolsUsed.length > 0 ? (
+                <em className="desk-sources">TOOLS · {message.toolsUsed.join(" · ")}</em>
               ) : null}
             </li>
           ))
@@ -82,19 +114,13 @@ export default function ChatWorkspace({ inputRef }: ChatWorkspaceProps) {
           id="lyra-demo-input"
           className="desk-demo-input"
           value={draft}
-          onChange={(event) => {
-            setDraft(event.target.value);
-            setOrb(event.target.value.trim() ? "LISTENING" : "STANDBY");
-          }}
-          placeholder="Type, /search, /fetch URL, /github owner/repo, /capture note"
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="Type, /work path, /play URL, /search, /remember"
           autoComplete="off"
         />
-        <button type="submit" className="desk-btn">
-          SEND
-        </button>
         <button
           type="button"
-          className={`desk-btn ${session.voiceCapturing ? "is-hot" : ""}`}
+          className={`desk-btn desk-btn-talk ${session.voiceCapturing ? "is-hot" : ""}`}
           disabled={!voiceReady}
           onPointerDown={(event) => {
             event.preventDefault();
@@ -107,16 +133,46 @@ export default function ChatWorkspace({ inputRef }: ChatWorkspaceProps) {
         >
           HOLD TO TALK
         </button>
-        <button type="button" className={`desk-btn ${session.voiceSession ? "is-hot" : ""}`} onClick={toggleVoiceSession}>
-          {session.voiceSession ? "VOICE ON" : "VOICE SESSION"}
-        </button>
-        <button type="button" className="desk-btn" onClick={cancel}>
-          STOP
-        </button>
-        <button type="button" className="desk-btn" onClick={clear}>
-          CLEAR
-        </button>
+        <div className="desk-quiet-row">
+          <button type="submit" className="desk-quiet">
+            SEND
+          </button>
+          <button
+            type="button"
+            className={`desk-quiet ${session.voiceSession ? "is-on" : ""}`}
+            onClick={toggleVoiceSession}
+          >
+            {session.voiceSession ? "VOICE · ON" : "VOICE"}
+          </button>
+          <button type="button" className="desk-quiet" onClick={cancel}>
+            STOP
+          </button>
+          <button type="button" className="desk-quiet" onClick={clear}>
+            CLEAR
+          </button>
+        </div>
       </form>
     </section>
   );
+}
+
+export function useChatToggle(initial = true) {
+  const [open, setOpen] = useState(initial);
+  const toggle = useCallback(() => setOpen((value) => !value), []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "h" && event.key !== "H") return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
+      }
+      event.preventDefault();
+      toggle();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [toggle]);
+
+  return { open, toggle };
 }

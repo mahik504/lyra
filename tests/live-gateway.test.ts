@@ -23,7 +23,7 @@ function loadEnvLocal(): void {
 
 loadEnvLocal();
 
-describe("live Gemini gateway", () => {
+describe("live model gateway", () => {
   it("returns demo:false when a provider key exists", async () => {
     if (!isModelConfigured()) {
       expect(isModelConfigured()).toBe(false);

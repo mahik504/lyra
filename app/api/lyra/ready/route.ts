@@ -7,5 +7,5 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   registerBuiltinTools();
-  return NextResponse.json(readReady());
+  return NextResponse.json(await readReady());
 }

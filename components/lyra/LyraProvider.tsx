@@ -14,13 +14,16 @@ import {
   appendMessage,
   clearSession,
   createSession,
+  type ActivityState,
   type ChatMessage,
   type LyraSession,
+  type OperatorMode,
   type PendingApproval,
 } from "@/lib/lyra/session";
 import type { OrbState } from "@/lib/lyra/state";
 import {
   createRecognizer,
+  lastVoiceName,
   probeWebSpeech,
   speakText,
   stopSpeaking,
@@ -29,24 +32,47 @@ import {
 
 interface TurnPayload {
   text: string;
+  spoken?: string;
   demo: boolean;
   sources?: ChatMessage["sources"];
   pendingApproval?: PendingApproval | null;
+  toolsUsed?: string[];
+  model?: string | null;
+  workspace?: string | null;
+  watchUrl?: string | null;
+  activity?: ActivityState;
 }
 
 interface LyraContextValue {
   session: LyraSession;
   voiceReady: boolean;
   voiceHint: string;
+  interimTranscript: string;
   sendText: (text: string, modality?: "text" | "voice") => Promise<void>;
   clear: () => void;
   cancel: () => void;
   setOrb: (state: OrbState) => void;
+  setMode: (mode: OperatorMode) => void;
   beginTalk: () => void;
   endTalk: () => void;
   toggleVoiceSession: () => void;
   approve: () => Promise<void>;
   reject: () => void;
+}
+
+function sleepAbort(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(new DOMException("Aborted", "AbortError"));
+      return;
+    }
+    const timer = window.setTimeout(resolve, ms);
+    const onAbort = () => {
+      window.clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
 }
 
 const LyraContext = createContext<LyraContextValue | null>(null);
@@ -61,6 +87,7 @@ export default function LyraProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<LyraSession>(() => createSession());
   const [voiceReady, setVoiceReady] = useState(false);
   const [voiceHint, setVoiceHint] = useState("VOICE · UNAVAILABLE");
+  const [interimTranscript, setInterimTranscript] = useState("");
   const abortRef = useRef<AbortController | null>(null);
   const recRef = useRef<SpeechRecognitionLike | null>(null);
   const transcriptRef = useRef("");
@@ -71,20 +98,27 @@ export default function LyraProvider({ children }: { children: ReactNode }) {
     setSession((current) => (current.orb === orb ? current : { ...current, orb }));
   }, []);
 
+  const setMode = useCallback((mode: OperatorMode) => {
+    setSession((current) => (current.mode === mode ? current : { ...current, mode }));
+  }, []);
+
   const cancel = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
     recRef.current?.abort();
     recRef.current = null;
+    transcriptRef.current = "";
+    setInterimTranscript("");
     stopSpeaking();
     setSession((current) => ({
       ...current,
       orb: "CANCELLED",
       voiceCapturing: false,
       task: "CANCELLED",
+      activity: "STANDBY",
     }));
     window.setTimeout(() => {
-      setSession((current) => ({ ...current, orb: "STANDBY", task: "UNKNOWN" }));
+      setSession((current) => ({ ...current, orb: "STANDBY", task: "UNKNOWN", activity: "STANDBY" }));
     }, 400);
   }, []);
 
@@ -96,10 +130,13 @@ export default function LyraProvider({ children }: { children: ReactNode }) {
     abortRef.current = controller;
 
     const snapshot = sessionRef.current;
-    const withUser = appendMessage({ ...snapshot, modality, task: "UNDERSTANDING" }, "user", trimmed, {
-      modality,
-    });
-    setSession({ ...withUser, orb: "THINKING" });
+    const withUser = appendMessage(
+      { ...snapshot, modality, task: "UNDERSTANDING", activity: "WORKING" },
+      "user",
+      trimmed,
+      { modality },
+    );
+    setSession({ ...withUser, orb: "THINKING", activity: "WORKING" });
 
     try {
       const res = await fetch("/api/lyra/chat", {
@@ -109,38 +146,74 @@ export default function LyraProvider({ children }: { children: ReactNode }) {
           sessionId: withUser.id,
           messages: withUser.messages,
           text: trimmed,
+          mode: withUser.mode,
         }),
         signal: controller.signal,
       });
       if (!res.ok) throw new Error("turn-failed");
       const payload = (await res.json()) as TurnPayload;
+      const toolsUsed = payload.toolsUsed ?? [];
+      const pulseVerify = toolsUsed.length > 0 && !payload.pendingApproval;
       setSession((current) => {
         const withLyra = appendMessage(
-          { ...current, task: payload.pendingApproval ? "WAITING_FOR_APPROVAL" : "COMPLETED" },
+          {
+            ...current,
+            task: payload.pendingApproval ? "WAITING_FOR_APPROVAL" : pulseVerify ? "VERIFYING" : "COMPLETED",
+            activity: payload.activity ?? "STANDBY",
+            toolsUsed,
+            modelId: payload.model ?? null,
+            workspace: payload.workspace ?? current.workspace,
+            watchUrl: payload.watchUrl ?? null,
+          },
           "lyra",
           payload.text,
-          { modality, demo: payload.demo, sources: payload.sources },
+          {
+            modality,
+            demo: payload.demo,
+            sources: payload.sources,
+            spoken: payload.spoken,
+            toolsUsed,
+            modelId: payload.model,
+          },
         );
         return {
           ...withLyra,
-          orb: payload.pendingApproval ? "WAITING_FOR_APPROVAL" : current.voiceSession ? "SPEAKING" : "STANDBY",
+          orb: payload.pendingApproval ? "WAITING_FOR_APPROVAL" : pulseVerify ? "VERIFYING" : current.voiceSession ? "SPEAKING" : "STANDBY",
           pendingApproval: payload.pendingApproval ?? null,
+          activity: current.voiceSession && !payload.pendingApproval && !pulseVerify ? "SPEAKING" : (payload.activity ?? "STANDBY"),
         };
       });
 
+      if (pulseVerify) {
+        try {
+          await sleepAbort(280, controller.signal);
+          setSession((current) => ({ ...current, orb: "SUCCESS", task: "COMPLETED" }));
+          await sleepAbort(400, controller.signal);
+        } catch {
+          return;
+        }
+        if (controller.signal.aborted) return;
+        setSession((current) => ({
+          ...current,
+          orb: current.voiceSession ? "SPEAKING" : "STANDBY",
+          activity: current.voiceSession ? "SPEAKING" : (payload.activity ?? "STANDBY"),
+        }));
+      }
+
       if (sessionRef.current.voiceSession && !payload.pendingApproval) {
         try {
-          await speakText(payload.text);
+          await speakText(payload.spoken || payload.text);
         } catch {
           // chat still complete without TTS
         }
-        setSession((current) => ({ ...current, orb: "STANDBY" }));
+        if (controller.signal.aborted) return;
+        setSession((current) => ({ ...current, orb: "STANDBY", activity: payload.activity ?? "STANDBY" }));
       }
     } catch (error) {
       if (controller.signal.aborted) return;
       const message = error instanceof Error ? error.message : "turn-failed";
       setSession((current) =>
-        appendMessage({ ...current, orb: "ERROR", task: "FAILED" }, "lyra", `Request failed. ${message}`, {
+        appendMessage({ ...current, orb: "ERROR", task: "FAILED", activity: "STANDBY" }, "lyra", `Request failed. ${message}`, {
           demo: true,
           modality,
         }),
@@ -155,6 +228,7 @@ export default function LyraProvider({ children }: { children: ReactNode }) {
       return;
     }
     transcriptRef.current = "";
+    setInterimTranscript("");
     recRef.current?.abort();
     recRef.current = rec;
     rec.onresult = (event) => {
@@ -162,7 +236,9 @@ export default function LyraProvider({ children }: { children: ReactNode }) {
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
         piece += event.results[i]?.[0]?.transcript ?? "";
       }
-      transcriptRef.current = piece.trim();
+      const next = piece.trim();
+      transcriptRef.current = next;
+      setInterimTranscript(next);
     };
     rec.onerror = () => {
       setSession((current) => ({ ...current, voiceCapturing: false, orb: "ERROR" }));
@@ -179,6 +255,7 @@ export default function LyraProvider({ children }: { children: ReactNode }) {
         modality: "voice",
         orb: "LISTENING",
         task: "RECEIVED",
+        activity: "WORKING",
       }));
     } catch {
       setVoiceHint("VOICE · UNAVAILABLE");
@@ -191,6 +268,7 @@ export default function LyraProvider({ children }: { children: ReactNode }) {
     recRef.current = null;
     const spoken = transcriptRef.current.trim();
     transcriptRef.current = "";
+    setInterimTranscript("");
     setSession((current) => ({ ...current, voiceCapturing: false, orb: spoken ? "THINKING" : "STANDBY" }));
     if (spoken) void sendText(spoken, "voice");
   }, [sendText]);
@@ -244,12 +322,13 @@ export default function LyraProvider({ children }: { children: ReactNode }) {
         const tts = local.tts || Boolean(probe.cloudTts);
         const ready = stt && tts;
         setVoiceReady(ready);
-        setVoiceHint(ready ? "VOICE · READY" : "VOICE · UNAVAILABLE");
+        const named = lastVoiceName();
+        setVoiceHint(ready ? (named ? `VOICE · BROWSER · ${named}` : "VOICE · BROWSER · FEMALE") : "VOICE · UNAVAILABLE");
       })
       .catch(() => {
         const ready = local.stt && local.tts;
         setVoiceReady(ready);
-        setVoiceHint(ready ? "VOICE · READY" : "VOICE · UNAVAILABLE");
+        setVoiceHint(ready ? "VOICE · BROWSER · FEMALE" : "VOICE · UNAVAILABLE");
       });
   }, []);
 
@@ -289,10 +368,12 @@ export default function LyraProvider({ children }: { children: ReactNode }) {
       session,
       voiceReady,
       voiceHint,
+      interimTranscript,
       sendText,
       clear,
       cancel,
       setOrb,
+      setMode,
       beginTalk,
       endTalk,
       toggleVoiceSession,
@@ -303,10 +384,12 @@ export default function LyraProvider({ children }: { children: ReactNode }) {
       session,
       voiceReady,
       voiceHint,
+      interimTranscript,
       sendText,
       clear,
       cancel,
       setOrb,
+      setMode,
       beginTalk,
       endTalk,
       toggleVoiceSession,

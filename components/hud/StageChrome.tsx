@@ -1,4 +1,51 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import type { TelemetryPayload } from "@/lib/lyra/telemetry";
+
+const EMPTY: TelemetryPayload = {
+  hostname: "",
+  platform: "",
+  arch: "",
+  cpuCount: 0,
+  cpuUsedPct: null,
+  memUsedPct: null,
+  llmPingMs: null,
+  modelId: null,
+  modelLive: false,
+  gpu: null,
+};
+
 export default function StageChrome() {
+  const [tel, setTel] = useState<TelemetryPayload>(EMPTY);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      void fetch("/api/lyra/telemetry")
+        .then((res) => (res.ok ? res.json() : EMPTY))
+        .then((data: TelemetryPayload) => {
+          if (!cancelled) setTel(data);
+        })
+        .catch(() => {
+          if (!cancelled) setTel(EMPTY);
+        });
+    };
+    load();
+    const timer = window.setInterval(load, 8000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  const host = tel.hostname || "…";
+  const mem = tel.memUsedPct != null ? `MEM ${tel.memUsedPct}%` : "MEM · —";
+  const cpu = tel.cpuUsedPct != null ? `CPU ${tel.cpuUsedPct}%` : `CPU ×${tel.cpuCount || "—"}`;
+  const ping = tel.modelLive && tel.llmPingMs != null ? `LLM ${tel.llmPingMs}ms` : "LLM · OFFLINE";
+  const model = tel.modelLive && tel.modelId ? tel.modelId : null;
+
   return (
     <>
       <div className="desk-scanline" aria-hidden="true" />
@@ -15,6 +62,9 @@ export default function StageChrome() {
       </div>
       <div className="desk-stage" aria-hidden="true">
         <div className="desk-stage-ring">
+          <span className="desk-stage-dotted" />
+          <span className="desk-cross is-h" />
+          <span className="desk-cross is-v" />
           <span className="desk-bracket desk-bracket-out tl" />
           <span className="desk-bracket desk-bracket-out tr" />
           <span className="desk-bracket desk-bracket-out bl" />
@@ -28,24 +78,35 @@ export default function StageChrome() {
           <span className="desk-mid left" />
           <span className="desk-mid right" />
           <div className="desk-sim-readout top-left">
-            <div>SYS.CORE_LOAD · SIM</div>
-            <div>THERMAL_STATE · SIM</div>
+            <div>{host}</div>
+            <div>
+              {cpu} · {mem}
+            </div>
+            {tel.gpu ? (
+              <div>
+                GPU {tel.gpu.name}
+                {tel.gpu.utilPct != null ? ` · ${tel.gpu.utilPct}%` : ""}
+              </div>
+            ) : null}
           </div>
           <div className="desk-sim-readout bottom-right">
-            <div>AZIMUTH · SIM</div>
-            <div>ELEVATION · SIM</div>
+            <div>{ping}</div>
+            {model ? <div>{model}</div> : null}
           </div>
         </div>
       </div>
       <footer className="desk-foot">
-        <div className="desk-keys">DRAG: ORBIT | SCROLL: ZOOM | R: RESET | O: RAIL | /: TYPE | HOLD SPACE: TALK | ESC: STOP</div>
+        <div className="desk-keys">
+          DRAG: ORBIT | SCROLL: ZOOM | R: RESET | O: RAIL | H: CHAT | /: TYPE | HOLD SPACE: TALK | ESC: STOP
+        </div>
         <div className="desk-foot-links">
-          <span>TELEMETRY · SIM</span>
-          <span>DIAGNOSTICS · SIM</span>
-          <span className="is-active">
-            LOGS · SIM
-            <i />
+          <span className={tel.modelLive ? "is-active" : ""}>
+            TELEMETRY · {tel.modelLive ? "LIVE" : "LOCAL"}
+            {tel.modelLive ? <i /> : null}
           </span>
+          <Link href="/settings" className="desk-foot-link">
+            SETTINGS
+          </Link>
         </div>
       </footer>
     </>

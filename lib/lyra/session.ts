@@ -3,6 +3,8 @@ import type { OrbState, TaskState } from "./state";
 export type ChatRole = "user" | "lyra";
 export type Modality = "text" | "voice";
 export type ToolRisk = "low" | "medium" | "high";
+export type OperatorMode = "daily" | "complex";
+export type ActivityState = "STANDBY" | "WORKING" | "SEARCHING" | "READING" | "SPEAKING" | "WATCHING";
 
 export interface ChatSource {
   label: string;
@@ -18,6 +20,9 @@ export interface ChatMessage {
   modality: Modality;
   demo?: boolean;
   sources?: ChatSource[];
+  spoken?: string;
+  toolsUsed?: string[];
+  modelId?: string | null;
 }
 
 export interface PendingApproval {
@@ -39,6 +44,12 @@ export interface LyraSession {
   voiceSession: boolean;
   voiceCapturing: boolean;
   pendingApproval: PendingApproval | null;
+  mode: OperatorMode;
+  workspace: string | null;
+  activity: ActivityState;
+  toolsUsed: string[];
+  modelId: string | null;
+  watchUrl: string | null;
 }
 
 export function createSession(): LyraSession {
@@ -51,6 +62,12 @@ export function createSession(): LyraSession {
     voiceSession: false,
     voiceCapturing: false,
     pendingApproval: null,
+    mode: "daily",
+    workspace: null,
+    activity: "STANDBY",
+    toolsUsed: [],
+    modelId: null,
+    watchUrl: null,
   };
 }
 
@@ -62,7 +79,7 @@ export function appendMessage(
   session: LyraSession,
   role: ChatRole,
   text: string,
-  extra?: Partial<Pick<ChatMessage, "modality" | "demo" | "sources">>,
+  extra?: Partial<Pick<ChatMessage, "modality" | "demo" | "sources" | "spoken" | "toolsUsed" | "modelId">>,
 ): LyraSession {
   return {
     ...session,
@@ -76,6 +93,9 @@ export function appendMessage(
         modality: extra?.modality ?? session.modality,
         demo: extra?.demo,
         sources: extra?.sources,
+        spoken: extra?.spoken,
+        toolsUsed: extra?.toolsUsed,
+        modelId: extra?.modelId,
       },
     ],
   };
@@ -89,5 +109,10 @@ export function clearSession(session: LyraSession): LyraSession {
     task: "UNKNOWN",
     pendingApproval: null,
     voiceCapturing: false,
+    workspace: null,
+    activity: "STANDBY",
+    toolsUsed: [],
+    modelId: null,
+    watchUrl: null,
   };
 }

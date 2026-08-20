@@ -1,7 +1,8 @@
+/** Placeholder only. Never report this as READY on the HUD. */
 export function mockDeviceStatus(): { ready: boolean; adapter: string } {
-  return { ready: true, adapter: "mock" };
+  return { ready: false, adapter: "unavailable" };
 }
 
-export function mockLaunch(app: string): { ok: true; app: string; note: string } {
-  return { ok: true, app, note: "MOCK. No real device was contacted." };
+export function mockLaunch(app: string): { ok: false; app: string; note: string } {
+  return { ok: false, app, note: "DEVICE LINK · UNAVAILABLE. No phone or laptop was contacted." };
 }

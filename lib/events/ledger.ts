@@ -107,6 +107,38 @@ export function ledgerDriver(): "sqlite" | "json" {
   return trySqlite() ? "sqlite" : "json";
 }
 
+export function listEvents(limit = 40): LedgerEvent[] {
+  const cap = Math.max(1, Math.min(limit, 200));
+  if (trySqlite()) {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Database = require("better-sqlite3");
+      const db = new Database(sqlitePath());
+      const rows = db
+        .prepare("SELECT id, ts, type, session_id, payload FROM events ORDER BY ts DESC LIMIT ?")
+        .all(cap) as Array<{ id: string; ts: number; type: string; session_id: string; payload: string }>;
+      return rows.map((row) => ({
+        id: row.id,
+        ts: row.ts,
+        type: row.type,
+        sessionId: row.session_id,
+        payload: safeJson(row.payload),
+      }));
+    } catch {
+      // fall through
+    }
+  }
+  return [...readFile().events].reverse().slice(0, cap);
+}
+
+function safeJson(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return {};
+  }
+}
+
 export function appendEvent(event: Omit<LedgerEvent, "id" | "ts"> & { id?: string; ts?: number }): LedgerEvent {
   const row: LedgerEvent = {
     id: event.id ?? `evt-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,

@@ -14,6 +14,10 @@ import { runTool } from "../lib/tools/executor";
 import { isDeniedPath, resolveDiskPath } from "../lib/disk/guard";
 import { needsApproval } from "../lib/tools/policy";
 import { redactText, redactUnknown } from "../lib/events/redact";
+import { splitSpoken, clipSpoken } from "../lib/lyra/spoken";
+import { extractYoutubeId, extractYoutubeWatchUrl } from "../lib/media/youtube";
+import { activityFromTools } from "../lib/lyra/activity";
+import { runTurn } from "../lib/lyra/turn";
 
 describe("vaultPath", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "lyra-vault-"));
@@ -116,5 +120,138 @@ describe("redact", () => {
     expect(redactText("Gemini AIzaSyDummyKeyValue1234567890abcd")).toContain("[redacted]");
     expect(redactText("Bearer ya29.secret-token")).toContain("[redacted]");
     expect(redactUnknown({ apiKey: "secret", ok: true })).toEqual({ apiKey: "[redacted]", ok: true });
+  });
+});
+
+describe("spoken vs text", () => {
+  it("splits a SPEAK line and keeps the long answer", () => {
+    const full =
+      "Here is a long research dump with citations and steps.\nSPEAK: Short spoken recap.";
+    const split = splitSpoken(full);
+    expect(split.text).toContain("research dump");
+    expect(split.spoken).toBe("Short spoken recap.");
+    expect(split.spoken.length).toBeLessThan(split.text.length);
+  });
+
+  it("never reads a long dump verbatim", () => {
+    const dump = Array.from({ length: 80 }, (_, i) => `word${i}`).join(" ");
+    const split = splitSpoken(dump);
+    expect(split.spoken.split(" ").length).toBeLessThanOrEqual(28);
+    expect(clipSpoken(dump).split(" ").length).toBeLessThanOrEqual(28);
+  });
+});
+
+describe("youtube watch", () => {
+  it("extracts a video id from watch and short urls", () => {
+    expect(extractYoutubeId("https://www.youtube.com/watch?v=dQw4w9wgGcQ")).toBe("dQw4w9wgGcQ");
+    expect(extractYoutubeWatchUrl("see youtu.be/dQw4w9wgGcQ now")).toContain("dQw4w9wgGcQ");
+  });
+});
+
+describe("activity", () => {
+  it("maps search tools to SEARCHING", () => {
+    expect(activityFromTools(["web_search"])).toBe("SEARCHING");
+    expect(activityFromTools(["read_file"])).toBe("READING");
+    expect(activityFromTools([], { watching: true })).toBe("WATCHING");
+  });
+});
+
+describe("direct intents", () => {
+  it("does not fake phone pairing", async () => {
+    const result = await runTurn({
+      sessionId: "test-device",
+      messages: [],
+      text: "pick up the phone",
+    });
+    expect(result.text.toLowerCase()).toContain("not built");
+    expect(result.spoken.toLowerCase()).toContain("not built");
+  });
+
+  it("embeds a pasted YouTube url", async () => {
+    const result = await runTurn({
+      sessionId: "test-watch",
+      messages: [],
+      text: "/play https://www.youtube.com/watch?v=dQw4w9wgGcQ",
+    });
+    expect(result.watchUrl).toContain("dQw4w9wgGcQ");
+    expect(result.activity).toBe("WATCHING");
+    expect(result.spoken).not.toBe(result.text);
+  });
+
+  it("proposes a Brain write for /remember", async () => {
+    const result = await runTurn({
+      sessionId: "test-remember",
+      messages: [],
+      text: "/remember save the wifi note",
+    });
+    expect(result.pendingApproval).toBeTruthy();
+    expect(result.pendingApproval?.kind).toBe("write");
+    expect(result.pendingApproval?.title).toBe("capture/lyra.md");
+    expect(result.text.toLowerCase()).toContain("waiting");
+  });
+
+  it("packs the last turn when remember has no body", async () => {
+    const result = await runTurn({
+      sessionId: "test-remember-pack",
+      messages: [
+        { id: "u1", role: "user", text: "wifi is orchard-lantern", at: 1, modality: "text" },
+        { id: "l1", role: "lyra", text: "I can save that if you confirm.", at: 2, modality: "text" },
+      ],
+      text: "save this to the Brain",
+    });
+    expect(result.pendingApproval?.preview).toContain("orchard-lantern");
+  });
+
+  it("asks for a note when /remember is empty", async () => {
+    const result = await runTurn({
+      sessionId: "test-remember-empty",
+      messages: [],
+      text: "/remember",
+    });
+    expect(result.pendingApproval).toBeNull();
+    expect(result.text.toLowerCase()).toContain("what to remember");
+  });
+});
+
+describe("calc", () => {
+  it("evaluates numbers and parentheses without eval", async () => {
+    registerBuiltinTools();
+    const ok = await runTool("calc", { expression: "(1+2)*3" }, "test-calc");
+    expect(ok.ok).toBe(true);
+    expect(ok.result).toMatchObject({ value: 9 });
+  });
+
+  it("rejects division by zero and non-math text", async () => {
+    registerBuiltinTools();
+    const zero = await runTool("calc", { expression: "1/0" }, "test-calc-zero");
+    expect(zero.ok).toBe(false);
+    expect(zero.error).toBe("calc-div-zero");
+    const bad = await runTool("calc", { expression: "process.exit()" }, "test-calc-bad");
+    expect(bad.ok).toBe(false);
+  });
+});
+
+describe("model routes", () => {
+  it("picks Daily FAST then Complex REASONING", async () => {
+    const { modelRouteId } = await import("../lib/models/gateway");
+    const env = {
+      LYRA_MODEL_FAST: "daily-fast",
+      LYRA_MODEL_BALANCED: "shared-balanced",
+      LYRA_MODEL_REASONING: "complex-think",
+      LYRA_MODEL_CODING: "complex-code",
+    };
+    expect(modelRouteId("daily", env)).toBe("daily-fast");
+    expect(modelRouteId("complex", env)).toBe("complex-think");
+  });
+});
+
+describe("chat rate limit", () => {
+  it("caps bursts from one client", async () => {
+    const { allowChat } = await import("../lib/lyra/rateLimit");
+    const ip = `test-${Date.now()}-${Math.random()}`;
+    expect(allowChat(ip, 60_000, 3)).toBe(true);
+    expect(allowChat(ip, 60_000, 3)).toBe(true);
+    expect(allowChat(ip, 60_000, 3)).toBe(true);
+    expect(allowChat(ip, 60_000, 3)).toBe(false);
   });
 });

@@ -7,29 +7,26 @@ import type { ReadyPayload } from "@/lib/lyra/readyTypes";
 const EMPTY: ReadyPayload = {
   brain: false,
   model: false,
+  modelId: null,
+  modelProbe: "unconfigured",
   voice: { flag: false, cloudStt: false, cloudTts: false },
-  web: false,
-  github: false,
+  web: "search",
+  github: "public",
   mcp: false,
   device: false,
   ledger: "json",
 };
 
-interface ReadinessStripProps {
-  brainOnline: boolean;
-  brainReady: boolean;
-}
-
-function chip(label: string, live: boolean) {
+function chip(label: string, live: boolean, status: string) {
   return (
     <span className={`hud-ready-item ${live ? "is-live" : "is-ghost"}`}>
       <span className={`hud-operator-dot ${live ? "is-online" : "is-offline"}`} />
-      {label} · {live ? "READY" : "UNAVAILABLE"}
+      {label} · {status}
     </span>
   );
 }
 
-export default function ReadinessStrip({ brainOnline, brainReady }: ReadinessStripProps) {
+export default function ReadinessStrip() {
   const { voiceReady, voiceHint } = useLyra();
   const [ready, setReady] = useState<ReadyPayload>(EMPTY);
 
@@ -48,27 +45,23 @@ export default function ReadinessStrip({ brainOnline, brainReady }: ReadinessStr
     };
   }, []);
 
-  const brainLabel = !brainReady ? "BRAIN · …" : brainOnline ? "BRAIN · READY" : "BRAIN · STANDBY";
+  const modelStatus =
+    ready.modelProbe === "live"
+      ? ready.modelId ?? "LIVE"
+      : ready.modelProbe === "offline"
+        ? "OFFLINE"
+        : "UNCONFIGURED";
 
   return (
     <div className="hud hud-readiness" aria-label="Runtime readiness">
-      <span className={`hud-ready-item ${brainReady && brainOnline ? "is-live" : "is-ghost"}`}>
-        <span className={`hud-operator-dot ${!brainReady ? "is-pending" : brainOnline ? "is-online" : "is-offline"}`} />
-        {brainLabel}
-      </span>
-      {chip("MODEL", ready.model)}
+      {chip("MODEL", ready.model, modelStatus)}
       <span className={`hud-ready-item ${voiceReady ? "is-live" : "is-ghost"}`}>
         <span className={`hud-operator-dot ${voiceReady ? "is-online" : "is-offline"}`} />
         {voiceHint}
       </span>
-      <span className="hud-ready-item is-ghost">
-        <span className="hud-operator-dot is-offline" />
-        CAMERA · UNAVAILABLE
-      </span>
-      {chip("WEB", ready.web)}
-      {chip("GITHUB", ready.github)}
-      {chip("MCP", ready.mcp)}
-      {chip("DEVICE", ready.device)}
+      {chip("WEB", true, ready.web === "brave" ? "BRAVE" : "SEARCH")}
+      {chip("GITHUB", true, ready.github === "token" ? "TOKEN" : "PUBLIC")}
+      {ready.mcp ? chip("MCP", true, "HTTP") : null}
     </div>
   );
 }

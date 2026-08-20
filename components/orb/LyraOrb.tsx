@@ -10,9 +10,10 @@ const LyraCanvas = dynamic(() => import("./LyraCanvas"), { ssr: false });
 
 interface LyraOrbProps {
   state?: OrbState;
+  voiceCapturing?: boolean;
 }
 
-export default function LyraOrb({ state = "STANDBY" }: LyraOrbProps) {
+export default function LyraOrb({ state = "STANDBY", voiceCapturing = false }: LyraOrbProps) {
   const apiRef = useRef<LyraOrbApi | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -74,7 +75,7 @@ export default function LyraOrb({ state = "STANDBY" }: LyraOrbProps) {
 
   return (
     <div className="orb-root">
-      <LyraCanvas state={state} reducedMotion={reducedMotion} apiRef={apiRef} />
+      <LyraCanvas state={state} voiceCapturing={voiceCapturing} reducedMotion={reducedMotion} apiRef={apiRef} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { searchBrain } from "@/lib/brain/search";
 import { listDisk, readDiskFile, writeDiskFile } from "@/lib/disk/guard";
 import { webSearch } from "./webSearch";
+import { evaluateCalc } from "./calc";
 import { registerTool } from "./registry";
 import { z } from "zod";
 
@@ -141,6 +142,14 @@ export function registerBuiltinTools(): void {
     risk: "low",
     inputSchema: z.object({ query: z.string().min(2).max(200) }),
     execute: async (input) => webSearch(z.object({ query: z.string().min(2).max(200) }).parse(input).query),
+  });
+
+  registerTool({
+    name: "calc",
+    description: "Evaluate a numeric expression using + - * / and parentheses only.",
+    risk: "low",
+    inputSchema: z.object({ expression: z.string().min(1).max(80) }),
+    execute: async (input) => evaluateCalc(z.object({ expression: z.string().min(1).max(80) }).parse(input).expression),
   });
 
   registerTool({

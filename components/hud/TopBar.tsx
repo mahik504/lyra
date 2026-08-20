@@ -1,30 +1,35 @@
 "use client";
 
+import Link from "next/link";
+import type { ActivityState, OperatorMode } from "@/lib/lyra/session";
 import type { OrbState } from "@/lib/lyra/state";
 
-function pillFor(state: OrbState): string {
-  switch (state) {
+function pillFor(orb: OrbState, activity: ActivityState): string {
+  switch (orb) {
     case "LISTENING":
       return "LISTENING";
+    case "SPEAKING":
+      return "SPEAKING";
     case "THINKING":
     case "PLANNING":
     case "ACTING":
-      return "PROCESSING";
-    case "SPEAKING":
-      return "SPEAKING";
+      return activity === "STANDBY" ? "WORKING" : activity;
     default:
-      return "STANDBY";
+      return activity === "STANDBY" ? "STANDBY" : activity;
   }
 }
 
 interface TopBarProps {
   orbState: OrbState;
+  activity: ActivityState;
+  mode: OperatorMode;
+  onMode: (mode: OperatorMode) => void;
   brainReady: boolean;
   brainOnline: boolean;
 }
 
-export default function TopBar({ orbState, brainReady, brainOnline }: TopBarProps) {
-  const pill = pillFor(orbState);
+export default function TopBar({ orbState, activity, mode, onMode, brainReady, brainOnline }: TopBarProps) {
+  const pill = pillFor(orbState, activity);
   const live = pill !== "STANDBY";
   const brain = !brainReady ? "BRAIN · …" : brainOnline ? "BRAIN · READY" : "BRAIN · STANDBY";
 
@@ -36,7 +41,18 @@ export default function TopBar({ orbState, brainReady, brainOnline }: TopBarProp
         {pill}
       </div>
       <div className="desk-top-trail">
+        <div className="desk-mode" role="group" aria-label="Operator mode">
+          <button type="button" className={mode === "daily" ? "is-on" : ""} onClick={() => onMode("daily")}>
+            DAILY
+          </button>
+          <button type="button" className={mode === "complex" ? "is-on" : ""} onClick={() => onMode("complex")}>
+            COMPLEX
+          </button>
+        </div>
         <span className={`desk-brain ${brainOnline ? "is-online" : ""}`}>{brain}</span>
+        <Link href="/settings" className="desk-settings-link">
+          SETTINGS
+        </Link>
       </div>
     </header>
   );

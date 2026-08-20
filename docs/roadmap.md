@@ -106,7 +106,7 @@ Wake word, spoken morning digest, Android adapter: **after** M8, only if MAHI as
 
 ## Next session
 
-After kernel merge: **new Plan**, dropdown **Fable 5**, for frontend heaven (Stitch Screen 1 + orb motion). HUD stays the harness until that Plan.
+Prototype 1 close is the working-operator pass (VERIFY/REMEMBER/interim STT/calc/CI). After a live `demo: false` on MAHI’s key: **new Plan**, dropdown **Fable 5**, for frontend heaven (Stitch Screen 1 + orb motion). HUD stays the harness until that Plan.
 
 ## Stop conditions (every pass)
 

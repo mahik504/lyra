@@ -8,23 +8,23 @@ import LyraScene from "./LyraScene";
 
 interface LyraCanvasProps {
   state: OrbState;
+  voiceCapturing: boolean;
   reducedMotion: boolean;
   apiRef: MutableRefObject<LyraOrbApi | null>;
 }
 
-export default function LyraCanvas({ state, reducedMotion, apiRef }: LyraCanvasProps) {
+export default function LyraCanvas({ state, voiceCapturing, reducedMotion, apiRef }: LyraCanvasProps) {
   return (
     <Canvas
       className="orb-canvas"
       dpr={[1, 2]}
-      flat
       gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
       onCreated={({ gl }) => {
         gl.setClearColor(0x000000, 0);
       }}
-      camera={{ fov: 36, near: 0.1, far: 140, position: [0, 0.9, 4.35] }}
+      camera={{ fov: 38, near: 0.1, far: 140, position: [0.84, 1.05, 4.61] }}
     >
-      <LyraScene state={state} reducedMotion={reducedMotion} apiRef={apiRef} />
+      <LyraScene state={state} voiceCapturing={voiceCapturing} reducedMotion={reducedMotion} apiRef={apiRef} />
     </Canvas>
   );
 }

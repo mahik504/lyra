@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
-import { readReady } from "@/lib/lyra/ready";
+import { readVoiceFlags } from "@/lib/lyra/ready";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const ready = readReady();
+  const voice = readVoiceFlags();
   return NextResponse.json({
-    cloudStt: ready.voice.cloudStt,
-    cloudTts: ready.voice.cloudTts,
-    flag: ready.voice.flag,
+    cloudStt: voice.cloudStt,
+    cloudTts: voice.cloudTts,
+    flag: voice.flag,
   });
 }
